@@ -76,6 +76,25 @@ export default {
         titleElement.id = `header-${index}`;
       });
 
+      // 清理老文章里的内联浅底/深字样式，避免深色主题下出现白块
+      doc.querySelectorAll('[style]').forEach(el => {
+        el.style.removeProperty('background-color');
+        el.style.removeProperty('background');
+        const color = el.style.color.replace(/\s/g, '');
+        const rgb = color.match(/^rgb\((\d+),(\d+),(\d+)\)$/);
+        let luminance = null;
+        if (rgb) {
+          luminance = 0.299 * +rgb[1] + 0.587 * +rgb[2] + 0.114 * +rgb[3];
+        } else if (/^#[0-9a-f]{3,6}$/i.test(color)) {
+          let hex = color.slice(1);
+          if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+          luminance = 0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16);
+        }
+        if (luminance === null || luminance < 140) {
+          el.style.removeProperty('color');
+        }
+      });
+
       // 获取带有临时 ID 的解析后的文章内容
       this.parsedArticleContent = doc.documentElement.innerHTML;
     },
@@ -112,27 +131,15 @@ export default {
       const codeBlocks = document.querySelectorAll('pre code');
       codeBlocks.forEach(codeBlock => {
         const copyButton = document.createElement('button');
-        copyButton.textContent = '复制代码';
-        // copyButton.classList.add('copy-button'); // 添加类名用于样式控制
+        copyButton.textContent = '复制';
+        copyButton.className = 'code-copy-btn';
+        copyButton.type = 'button';
 
-        // 设置代码块的相对定位，以便容纳复制按钮
-        codeBlock.style.position = 'relative';
-        codeBlock.style.border = '#dddddd 1px solid';
-        codeBlock.style.margin = '5px';
-        codeBlock.style.borderRadius = '5px';
-        // 复制按钮样式
-        copyButton.style.position = 'absolute';
-        copyButton.style.right = '600px';
-        copyButton.style.backgroundColor = '#dddddd';
-        copyButton.style.color = '#fff';
-        copyButton.style.border = 'none';
-        copyButton.style.borderRadius = '4px';
-        copyButton.style.cursor = 'pointer';
-        copyButton.style.margin = '5px';
-        copyButton.style.padding = '8px 12px'; // 增加按钮的内边距以增大大小
-        copyButton.style.fontSize = '14px'; // 调整字体大小
-        copyButton.style.zIndex = '99';
-        codeBlock.parentNode.insertBefore(copyButton, codeBlock);
+        const pre = codeBlock.parentNode;
+        if (pre) {
+          pre.style.position = 'relative';
+          pre.appendChild(copyButton);
+        }
 
         const clipboard = new Clipboard(copyButton, {
           target: () => codeBlock,
@@ -160,157 +167,220 @@ export default {
 }
 </script>
 
+
 <style scoped lang="less">
+.container {
+  padding: calc(var(--header-h) + 8px) 12px 24px;
+  margin-top: 0;
+}
+
 .left {
-  padding: 20px;
-  margin-right: 10px;
-  background-color: #f0f0f0;
-  border-radius: 10px;
-  max-width: 1000px;
-  min-height: 700px;
+  max-width: 100%;
+  min-height: auto;
+  padding: 4px;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
 }
 
 .back-button {
-  width: 18%;
-  display: inline-block;
-  padding: 10px 20px;
-  background-color: #007bff;
-  color: #fff;
-  text-decoration: none;
-  border-radius: 5px;
-}
-
-.right {
-  width: 270px;
-  min-height: 400px;
-  padding: 20px;
-  border-radius: 10px;
-  background-color: #f2f2f2;
-  border-left: 1px solid #ccc;
   position: fixed;
-  top: 200px;
-  right: 120px;
-  z-index: 100;
-  transition: 0.3s all ease;
-  -webkit-transition: 0.3s all ease;
-  -moz-transition: 0.3s all linear;
-  -o-transition: 0.3s all ease;
-  -ms-transition: 0.3s all ease;
+  top: calc(var(--header-h) + 8px);
+  left: 12px;
+  z-index: 300;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  background: rgba(4, 8, 16, 0.86);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  border-radius: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  backdrop-filter: blur(6px);
+  transition: all 0.2s ease;
 
-  &.fixed {
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  &:hover {
+    color: #05080f;
+    background: var(--cyan);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
   }
 }
 
-// 锚点
-.container {
-  padding-top: 50px; //遮盖元素的高度，即导航栏高度
-  margin-top: -50px;
-}
-.anchor-link.active {
-  color: #007bff; /* 将颜色更改为您希望的活动链接颜色 */
-}
-/* 高亮代码块样式 */
-/* 文章内容样式 */
-.article-content {
-  padding: 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  overflow-wrap: break-word;
-}
-.article-content ::selection {
-  color: #fff;
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-/* 代码块样式 */
-.article-content code {
-  background-color: #686868;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-size: 12px;
-}
-// 锚点
-#header-container {
-  list-style-type: none;
-  padding-left: 20px;
-  transition: background-color 0.3s;
-}
-
-#header-container li {
-  color: #333;
-  margin: 10px 0;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-
-#header-container li:hover {
-  /* text-decoration: underline; */
-  background-color: #f2f2f2;
-  color: #007bff; /* 示例颜色，可以根据需求修改 */
-}
-
-// 锚点目录
-.header-h1 {
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.header-h2 {
-  font-size: 16px;
-  padding-left: 15px;
-  font-weight: bold;
-}
-
-.header-h3 {
-  font-size: 14px;
-  padding-left: 30px;
-}
-
-.header-h4 {
-  font-size: 12px;
-  padding-left: 45px;
-}
-
-.header-h5 {
-  font-size: 12px;
-  padding-left: 60px;
-}
 .ArticleShowPage {
-  color: #383838;
-  font-size: 15px;
-  line-height: 30px;
-  letter-spacing: 2px;
+  padding: 16px 14px 22px;
+  font-size: 14.5px;
+  line-height: 1.9;
+  letter-spacing: 0.2px;
+  color: var(--text);
+  background: rgba(9, 16, 28, 0.72);
+  border: 1px solid rgba(34, 211, 238, 0.14);
+  border-top: 2px solid rgba(34, 211, 238, 0.5);
+  border-radius: 0;
   word-break: break-word;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
-    Ubuntu, Cantarell, Open Sans, Helvetica Neue, sans-serif;
-  scroll-behavior: smooth;
-  background-image: linear-gradient(
-      0deg,
-      transparent 24%,
-      rgba(201, 195, 195, 0.329) 25%,
-      hsla(0, 8%, 80.4%, 0.05) 26%,
-      transparent 27%,
-      transparent 74%,
-      hsla(0, 5.2%, 81%, 0.185) 75%,
-      rgba(180, 176, 176, 0.05) 76%,
-      transparent 77%,
-      transparent
-    ),
-    linear-gradient(
-      90deg,
-      transparent 24%,
-      rgba(204, 196, 196, 0.226) 25%,
-      hsla(0, 4%, 66.1%, 0.05) 26%,
-      transparent 27%,
-      transparent 74%,
-      hsla(0, 5.2%, 81%, 0.185) 75%,
-      rgba(180, 176, 176, 0.05) 76%,
-      transparent 77%,
-      transparent
-    );
-  background-color: #fff;
-  background-size: 50px 50px;
-  padding-bottom: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+}
+
+.article-content {
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  overflow-wrap: break-word;
+
+  ::v-deep h1,
+  ::v-deep h2,
+  ::v-deep h3,
+  ::v-deep h4,
+  ::v-deep h5,
+  ::v-deep h6 {
+    margin: 22px 0 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #eaf6ff;
+  }
+
+  ::v-deep h1 {
+    font-size: 19px;
+  }
+
+  ::v-deep h2 {
+    padding-left: 10px;
+    font-size: 17px;
+    border-left: 3px solid var(--cyan);
+  }
+
+  ::v-deep h3 {
+    font-size: 15.5px;
+    color: #b8ecf7;
+  }
+
+  ::v-deep p {
+    margin: 0 0 12px;
+    color: var(--text);
+  }
+
+  ::v-deep a {
+    color: var(--cyan);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(34, 211, 238, 0.45);
+  }
+
+  ::v-deep ul,
+  ::v-deep ol {
+    padding-left: 20px;
+    margin: 0 0 12px;
+  }
+
+  ::v-deep li {
+    margin: 4px 0;
+  }
+
+  ::v-deep blockquote {
+    margin: 14px 0;
+    padding: 10px 12px;
+    color: var(--text-dim);
+    background: rgba(34, 211, 238, 0.06);
+    border-left: 2px solid var(--violet);
+  }
+
+  ::v-deep hr {
+    border: none;
+    height: 1px;
+    margin: 20px 0;
+    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.4), transparent);
+  }
+
+  ::v-deep img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 12px auto;
+    border: 1px solid rgba(34, 211, 238, 0.18);
+  }
+
+  ::v-deep table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-size: 12.5px;
+    border-collapse: collapse;
+  }
+
+  ::v-deep th,
+  ::v-deep td {
+    padding: 7px 9px;
+    border: 1px solid rgba(120, 165, 210, 0.22);
+  }
+
+  ::v-deep th {
+    color: #a9e7f5;
+    background: rgba(34, 211, 238, 0.1);
+  }
+
+  ::v-deep tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  ::v-deep code {
+    padding: 2px 5px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #8fe6f7;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.18);
+    border-radius: 2px;
+  }
+
+  ::v-deep pre {
+    margin: 14px 0;
+    padding: 34px 12px 12px;
+    overflow-x: auto;
+    background: #060b14 !important;
+    border: 1px solid rgba(34, 211, 238, 0.16);
+    border-radius: 2px;
+  }
+
+  ::v-deep pre code {
+    padding: 0;
+    color: #cfe6ff;
+    background: transparent !important;
+    border: none;
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+
+  ::v-deep .code-copy-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    left: auto;
+    width: auto;
+    min-width: 0;
+    white-space: nowrap;
+    line-height: 1.3;
+    z-index: 3;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #8fe6f7;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+    border-radius: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: #04121a;
+      background: var(--cyan);
+    }
+  }
+
+  ::v-deep ::selection {
+    color: #04121a;
+    background: var(--cyan);
+  }
 }
 </style>

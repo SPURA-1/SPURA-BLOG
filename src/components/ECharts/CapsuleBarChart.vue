@@ -60,9 +60,9 @@ export default {
       //柱条的颜色，每个柱条颜色不同
       const lineColor = ["#9999FF", "#0066FF", "#FF9900", "#FA1660", "#8B78F6"];
       this.chart = Echarts.init(this.$refs.capsuleBarChart);
-      // 从给定数据中提取分类名称和数量
-      const categoryNames = this.CategoryCountdata.map(item => item.categoryName);
-      const categoryCounts = this.CategoryCountdata.map(item => item.categoryCount);
+      // 后端返回字段为 { id, name, count }，兼容旧的 categoryName/categoryCount 命名
+      const categoryNames = this.CategoryCountdata.map(item => item.name || item.categoryName || '未分类');
+      const categoryCounts = this.CategoryCountdata.map(item => Number(item.count ?? item.categoryCount ?? 0));
       // 创建一个包含空字符串的数组，长度与分类数量相同
       const emptyData = new Array(categoryCounts.length).fill('');
       // 根据 CategoryCountdata 数组的长度生成相应数量的 this.Alldata.artLength

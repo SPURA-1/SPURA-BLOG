@@ -144,7 +144,7 @@ const routes = [
         component: () => import('../views/Article/ArticleList.vue')
       },
       {
-        path: '/ArticleShow',
+        path: '/ArticleShow/:id?',
         name: 'ArticleShow',
         component: () => import('../views/Article/ArticleShow.vue')
       },

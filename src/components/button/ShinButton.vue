@@ -37,12 +37,14 @@ export default {
     },
   },
 };
+
 </script>
+
 <style scoped lang="scss">
 .container {
   .buttonBox {
-    width: 120px;
-    height: 30px;
+    width: 148px;
+    height: 42px;
     cursor: pointer;
     position: relative;
 
@@ -53,12 +55,22 @@ export default {
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 24px;
-      color: #35a2fd;
-      background-color: transparent;
-      border: 2px solid #35a2fd;
-      border-radius: 6px;
+      font-family: "Bahnschrift", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      color: #22d3ee;
+      background-color: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 0;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
       cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        color: #04080f;
+        background-color: #22d3ee;
+        box-shadow: 0 0 26px -4px rgba(34, 211, 238, 0.9);
+      }
     }
 
     svg {

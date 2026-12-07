@@ -1,24 +1,25 @@
 <template>
   <div>
-    <el-row :gutter="20">
-      <!-- :xs="24"表示在最小的屏幕尺寸下，卡片应该占用整个屏幕的宽度，
-           :sm="12"表示在较小的屏幕尺寸下，卡片应该占用屏幕宽度的一半。
-           :md="8" 表示在中等屏幕尺寸下，每一列占据 8 格 -->
+    <el-row :gutter="16">
       <el-col :xs="24" :sm="12" :md="8" v-for="(o, index) in dataList" :key="index">
-        <el-card :body-style="{ padding: '0px' }">
-          <div class="image-container">
-            <img :src="o.placeholder" alt="TvImage" class="image lazy-load" :data-src="o.cover" />
+        <a :href="o.url" target="_blank" rel="noopener" class="bangumi">
+          <div class="bangumi__cover">
+            <img :src="o.cover" :alt="o.title">
+            <span class="bangumi__scan"></span>
+            <span class="bangumi__tag">{{ String(index + 1).padStart(2, '0') }}</span>
           </div>
-          <div style="padding: 10px">
-            <a :href="o.url" target="blank" class="card-title">{{ o.title }}</a>
-          </div>
-        </el-card>
+          <div class="bangumi__title">{{ o.title }}</div>
+        </a>
       </el-col>
     </el-row>
   </div>
 </template>
 
 <script>
+// 封面统一用本地素材，外链图在国内网络下经常挂掉
+import p1 from '@/assets/scifi/poster-1.jpg'
+import p2 from '@/assets/scifi/poster-2.jpg'
+import p3 from '@/assets/scifi/poster-3.jpg'
 
 export default {
   name: "KonList",
@@ -28,99 +29,107 @@ export default {
         {
           url: "https://search.bilibili.com/all?keyword=%E7%A5%9E%E7%A7%98%E5%8D%9A%E5%A3%AB&from_source=webtop_search&spm_id_from=666.19&search_source=2",
           title: "神秘博士",
-          placeholder: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',
-          cover: 'https://img5.mtime.cn/img1x/pi/d/2008/50/2008121620545.1875159_1000X1000.jpg'
+          cover: p1
         },
         {
           url: "https://www.bilibili.com/bangumi/play/ss5448?spm_id_from=333.337.0.0",
           title: "洛基",
-          placeholder: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',
-          cover: "https://img2.baidu.com/it/u=843496609,49381352&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=741"
+          cover: p2
         },
         {
           url: "https://search.bilibili.com/all?keyword=%E7%A5%9E%E7%A7%98%E5%8D%9A%E5%A3%AB&from_source=webtop_search&spm_id_from=666.19&search_source=2",
           title: "博士之日",
-          placeholder: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',
-          cover: "https://img0.baidu.com/it/u=656826553,114856890&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=701"
+          cover: p3
         }
       ]
     };
-  },
-  mounted() {
-    const images = document.querySelectorAll('.lazy-load');
-    const options = {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.1
-    };
-    // IntersectionObserver 适用于实现懒加载
-    const observer = new IntersectionObserver(this.loadImage, options);
-    images.forEach(img => {
-      observer.observe(img);
-    });
-  },
-  methods: {
-    loadImage(entries) {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const img = entry.target;
-          const dataSrc = img.getAttribute('data-src');
-          if (dataSrc) {
-            img.src = dataSrc;
-            img.removeAttribute('data-src');
-            img.classList.remove('lazy-load');
-          }
-        }
-      });
-    },
-  },
+  }
 };
 </script>
 
 <style scoped>
-.image-container {
-  position: relative;
-  height: 0;
-  overflow: hidden;
-  padding-bottom: 140%;
+.bangumi {
+  display: block;
+  margin-bottom: 16px;
+  text-decoration: none;
 }
-.image {
+
+.bangumi__cover {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #0a1220;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+}
+
+.bangumi__cover img {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-a {
-  text-decoration: none;
-}
-.card-title {
-  /* 修改标题文本颜色 */
-  color: #96d3f1;
-  /* 修改标题字体大小 */
-  font-size: 18px;
-  /* 去掉下划线 */
-  text-decoration: none;
-  /* 添加内边距以增加可读性 */
-  padding: 10px;
-  /* 添加圆角 */
-  border-radius: 5px;
-  display: flex;
-  justify-content: center;
+  filter: saturate(0.85) contrast(1.05) brightness(0.9);
+  transition: transform 0.5s ease, filter 0.4s ease;
 }
 
-.card-title:hover {
-  background-color: #ddd; /* 鼠标悬停时修改背景颜色 */
+.bangumi:hover .bangumi__cover img {
+  transform: scale(1.06);
+  filter: saturate(1.1) brightness(1);
+}
+
+.bangumi__scan {
+  position: absolute;
+  left: -40%;
+  top: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(34, 211, 238, 0.35), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bangumi:hover .bangumi__scan {
+  opacity: 1;
+  animation: sweep 0.9s ease;
+}
+
+@keyframes sweep {
+  from { left: -40%; }
+  to { left: 110%; }
+}
+
+.bangumi__tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  background: rgba(4, 8, 15, 0.75);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.bangumi__title {
+  padding: 9px 2px 0;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #cfe3f5;
+  text-align: center;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.bangumi:hover .bangumi__title {
+  color: #9beeff;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
 }
 
 .lazy-load {
-  /* 设置懒加载图片的占位符，可以使用透明的1x1像素图片或base64编码的透明图片 */
-  background: url("data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=")
-    no-repeat center center;
-  /* 指定图片的尺寸，这个尺寸应该与.image-container的尺寸相同 */
-  width: 100%;
-  height: 100%;
-  /* 使用data-src属性保存真实图片的URL */
+  background: url("data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=") no-repeat center center;
+  background-color: #0a1220;
 }
 </style>

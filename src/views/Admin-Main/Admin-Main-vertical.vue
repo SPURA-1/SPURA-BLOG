@@ -22,8 +22,8 @@
             unique-opened
             :default-active="activePath"
             class="el-menu-vertical-demo"
-            background-color="#545c64"
-            text-color="#fff"
+            background-color="#070d16"
+            text-color="#acc4de"
             :active-text-color="SettingColor"
           >
             <AsideItems

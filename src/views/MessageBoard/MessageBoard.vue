@@ -6,11 +6,12 @@
       </div>
     </div>
     <div class="message_board">
+      <span class="board-label">LIVE FEED · 实时留言</span>
       <div
         v-for="(message, index) in visibleMessages"
         :key="index"
         :class="['message', { 'new-message': message.isNew }]"
-        :style="{ top: `${message.top}px` }"
+        :style="{ top: `${message.top}px`, animationDelay: `-${index * 4}s` }"
       >{{ message.text }}
       </div>
     </div>
@@ -339,8 +340,10 @@ export default {
     this.getComments();
     // 获取点赞数量
     this.getLikeCounts();
-    // 设置定时器，每隔5秒显示下一条消息（根据需要调整间隔时间）
-    this.interval = setInterval(this.showNextMessage, 5000);
+    // 设置定时器，每隔4秒显示下一条消息（根据需要调整间隔时间）
+    this.interval = setInterval(this.showNextMessage, 4000);
+    // 先播一条，避免首屏几秒空窗
+    this.showNextMessage();
   },
   methods: {
     // 时间格式
@@ -461,6 +464,11 @@ export default {
           });
 
           this.commentDatas = transformedComments;
+          // 数据到位后先铺 6 条弹幕，营造"活跃"的首屏
+          const warmup = Math.min(6, this.barrageData.length);
+          for (let i = 0; i < warmup; i++) {
+            this.showNextMessage();
+          }
           // 绘制IP地址的饼状图
           this.drawIPChart();
         })
@@ -539,27 +547,45 @@ export default {
 
       // 创建饼状图
       this.ipChart = new Chart('ip-chart', {
-        type: 'pie',
+        type: 'doughnut',
         data: {
           labels,
           datasets: [{
             data,
+            borderColor: 'rgba(6, 12, 22, 0.9)',
+            borderWidth: 2,
             backgroundColor: [
-              '#FF6384',
-              '#36A2EB',
-              '#FFCE56',
-              '#33FF99',
-              '#FF6384',
-              '#FF8C00',
-              '#8A2BE2',
-              '#00FF7F',
-              '#FF1493',
-              '#00BFFF',
-              '#FFD700',
-              // 添加更多颜色...
+              '#22d3ee',
+              '#a855f7',
+              '#f472b6',
+              '#38bdf8',
+              '#818cf8',
+              '#2dd4bf',
+              '#c084fc',
+              '#facc15',
+              '#fb7185',
+              '#34d399',
+              '#60a5fa',
             ],
           }],
         },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '46%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#8fa1b8',
+                boxWidth: 10,
+                boxHeight: 10,
+                padding: 12,
+                font: { size: 11 }
+              }
+            }
+          }
+        }
       });
     },
     // 弹幕区
@@ -575,308 +601,344 @@ export default {
 };
 </script>
 
+
 <style scoped>
 .body {
-  padding-top: 80px;
-  margin-left: 200px;
-  margin-right: 200px;
-  min-height: calc(100vh - 80px);
-  scroll-behavior: smooth;
-  background-color: #fff;
+  padding-top: calc(var(--header-h) + 32px);
+  padding-bottom: 40px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+  min-height: 100vh;
 }
 
-@media (max-width: 800px) {
-  .body {
-    padding-top: 60px;
-  }
-}
-
+/* 顶部标题 */
 .scene {
   position: relative;
   text-align: center;
-  margin-top: 0px;
-  font-size: 80px;
-  height: 106px;
-  color: #fff;
-  font-family: "Sigmar One", Arial;
-  background-color: rgba(117, 197, 221, 0.3);
-  border-radius: 20px;
-  margin-bottom: 10px;
+  height: 96px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  background:
+    radial-gradient(circle at 50% 120%, rgba(34, 211, 238, 0.16), transparent 62%),
+    rgba(7, 13, 24, 0.6);
+  overflow: hidden;
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.6), transparent);
 }
 
 .text-container {
   display: inline-block;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0);
-  background: linear-gradient(to bottom right, #ffcc00, #ff6699);
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 96px;
+  letter-spacing: 0.14em;
+  background: linear-gradient(to bottom right, #7de8f8, #c4a4ff);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(34, 211, 238, 0.35));
 }
 
 /* 弹幕区 */
 .message_board {
   position: relative;
-  height: 200px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
+  height: 190px;
+  margin-bottom: 18px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 5px;
-  animation: animated-border 1.5s infinite;
-  background: linear-gradient(to top, #4caf50, #4caf50 -10px, transparent 10px),
-    linear-gradient(to right, #c1ef8c, #c1ef8c -10px, transparent 10px),
-    linear-gradient(to bottom, #8bc34a, #8bc34a -10px, transparent 10px),
-    linear-gradient(to left, #009688, #009688 -10px, transparent 10px);
-  background-origin: content-box;
-}
-@keyframes animated-border {
-  0% {
-    box-shadow: 0 0 0 0 rgba(173, 46, 46, 0.4);
-  }
-  100% {
-    box-shadow: 0 0 50px 0 rgba(16, 219, 202, 0);
-  }
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  background:
+    linear-gradient(180deg, rgba(34, 211, 238, 0.05), transparent 40%),
+    rgba(5, 10, 18, 0.72);
+  animation: animated-border 3s infinite;
 }
 
-/* 文字留言 */
+@keyframes animated-border {
+  0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.28); }
+  100% { box-shadow: 0 0 40px 0 rgba(34, 211, 238, 0); }
+}
+
+.board-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(34, 211, 238, 0.55);
+}
+
 .message {
   position: absolute;
   left: 100%;
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #9fe9f7;
   animation: marquee 20s linear infinite;
-  font-size: 16px; /* 设置合适的字号 */
-  color: #000000;
-  padding: 5px;
 }
 
 @keyframes marquee {
-  from {
-    left: 100%;
-    /* 动画从容器的最右边开始 */
-  }
-
-  to {
-    left: -100%;
-    /* 消失到容器的最左边 */
-  }
+  from { left: 100%; }
+  to { left: -100%; }
 }
 
 .new-message {
-  padding: 2px;
-  border: 2px solid rgb(221, 218, 15);
-  animation: scrollIn 2s linear; /* 5秒内从右侧滚动进入屏幕 */
+  border: 1px solid rgba(244, 114, 182, 0.6);
+  color: #ffd7ec;
 }
 
+/* 主体两栏 */
 .content {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
 }
 
 .left-column {
-  flex-grow: 1;
-  margin-right: 20px;
-  max-width: 900px;
-  min-width: 500px;
+  min-width: 0;
 }
 
 .right-column {
-  flex-basis: 40%;
+  min-width: 0;
 }
 
-.comment-module {
-  margin-bottom: 20px;
-  background-color: #f2f2f2;
-  border-radius: 10px;
+/* 面板统一 */
+.comment-module,
+.profile-box,
+.likebox,
+.popular-locations-box {
+  position: relative;
+  margin-bottom: 18px;
   padding: 20px;
+  background: rgba(9, 16, 28, 0.74);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
 
 .comment-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
+  padding-left: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #d8f4ff;
+  border-left: 2px solid var(--cyan);
 }
 
 .comment-input {
   width: 100%;
   height: 100px;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+  background: rgba(4, 10, 18, 0.85);
+  border: 1px solid var(--line);
+  outline: none;
   resize: vertical;
-  margin-bottom: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* 表情面板样式 */
+.comment-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.3), 0 0 20px -8px rgba(34, 211, 238, 0.8);
+}
+
+.comment-input::placeholder {
+  color: var(--text-mute);
+}
+
+/* 表情 */
 .emoji-selector {
-  margin-bottom: 10px;
   position: relative;
+  margin-bottom: 12px;
 }
 
 .emoji-button {
-  background-color: #ffcc00;
-  border: none;
-  border-radius: 4px;
-  padding: 6px 12px;
-  font-size: 14px;
-  color: #fff;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.32);
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.emoji-button:hover {
+  color: #04080f;
+  background: var(--cyan);
 }
 
 .emoji-panel {
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 1;
+  z-index: 30;
+  margin-top: 8px;
+  background: #0a1220;
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9);
 }
 
-/* 留下名称 */
+/* 名称选择 */
 .name-option {
   display: flex;
-  height: 25px;
+  flex-wrap: wrap;
   align-items: center;
-  margin: 10px 0 10px 0;
+  gap: 16px;
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: var(--text-dim);
 }
 
 .name-option-label {
-  margin-right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
 }
 
-.name-input {
-  display: flex;
-  align-items: center;
+.name-option-label input[type="radio"] {
+  accent-color: #22d3ee;
 }
 
 .name-input input {
   width: 200px;
-  height: 30px;
-  padding: 6px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--text);
+  background: rgba(4, 10, 18, 0.85);
+  border: 1px solid var(--line);
+  outline: none;
 }
 
-.submit-button {
-  background-color: #ffcc00;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-size: 16px;
-  font-weight: bold;
-  color: #fff;
-  cursor: pointer;
+.name-input input:focus {
+  border-color: var(--cyan);
 }
 
-/* .comment-list {
-  /* 评论列表样式 */
-/*} */
-
+/* 评论条目 */
 .comment-item {
   position: relative;
-  padding: 10px;
-  background-color: #f2f2f2;
-  box-shadow: 0 0 5px rgba(0, 198, 255, 0.5);
-  border-radius: 10px;
-  overflow: hidden;
+  padding: 12px 14px;
   margin-bottom: 10px;
+  background: rgba(6, 12, 22, 0.72);
+  border: 1px solid rgba(34, 211, 238, 0.12);
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.comment-item:before {
+.comment-item:hover {
+  background: rgba(34, 211, 238, 0.06);
+  border-color: rgba(34, 211, 238, 0.32);
+}
+
+.comment-item::before {
   content: "";
   position: absolute;
-  top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    45deg,
-    rgba(0, 198, 255, 0.2),
-    rgba(0, 198, 255, 0.5)
-  );
-  pointer-events: none;
-  z-index: -1;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: rgba(34, 211, 238, 0.35);
 }
 
 .comment-user {
-  font-weight: bold;
-  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8fe6f7;
 }
 
 .comment-content {
-  margin-top: 5px;
-  color: #555;
-  margin-left: 20px;
+  margin: 6px 0 8px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text);
   word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .comment-time {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-mute);
 }
 
+/* 按钮 */
 .load-more-button {
-  margin-top: 10px;
-  background-color: #ffcc00;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-size: 16px;
-  font-weight: bold;
-  color: #fff;
+  margin-top: 12px;
+  padding: 8px 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.34);
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.load-more-button:hover {
+  color: #04080f;
+  background: var(--cyan);
+  box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.8);
 }
 
 .no-more-comments {
-  font-size: 14px;
-  color: #888;
+  margin-top: 12px;
+  padding: 12px;
   text-align: center;
-  padding: 10px;
-  background-color: #f2f2f2;
-  /* Add any other styles you want */
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-mute);
+  border: 1px dashed rgba(34, 211, 238, 0.18);
 }
 
-.profile-box {
-  margin-bottom: 20px;
-  background-color: #f2f2f2;
-  border-radius: 10px;
-  padding: 20px;
+/* 个人信息框 */
+.userMsg {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-dim);
 }
 
-.likebox {
-  margin-bottom: 20px;
-  background-color: #f2f2f2;
-  border-radius: 10px;
-  padding: 20px;
-}
-
-.likebox .comment-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
+/* 点赞 */
 .likebox .like-info {
   display: flex;
   flex-direction: column;
-  width: 200px;
-  height: 150px;
+  align-items: center;
+  gap: 14px;
 }
 
 .likebox .heart {
-  width: 100px;
-  height: 100px;
   position: relative;
-  animation: pulsate 2s infinite;
-  margin-left: 50px;
-  margin-top: 20px;
-  /* 爱心与标题之间的间距 */
-}
-
-.likebox .likecounts {
-  text-align: center;
-  font-weight: bold;
-  color: rgba(23, 20, 219, 0.3);
+  width: 76px;
+  height: 76px;
+  margin-top: 12px;
+  cursor: pointer;
+  animation: pulsate 2.2s infinite;
 }
 
 .likebox .heart::before,
@@ -884,14 +946,15 @@ export default {
   content: "";
   position: absolute;
   top: 0;
-  width: 52px;
-  height: 80px;
-  border-radius: 50px 50px 0 0;
-  background-color: red;
+  width: 40px;
+  height: 62px;
+  border-radius: 40px 40px 0 0;
+  background: linear-gradient(180deg, #f472b6, #a855f7);
+  box-shadow: 0 0 24px -4px rgba(244, 114, 182, 0.75);
 }
 
 .likebox .heart::before {
-  left: 50px;
+  left: 38px;
   transform: rotate(-45deg);
   transform-origin: 0 100%;
 }
@@ -903,60 +966,101 @@ export default {
 }
 
 @keyframes pulsate {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.1);
-  }
-
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }
-.userMsg:hover {
-  animation: wobble 2s infinite;
+
+.likebox .likecounts {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  color: #ffd7ec;
+  text-shadow: 0 0 16px rgba(244, 114, 182, 0.6);
 }
-/* 摆动的动画 */
+
 @keyframes wobble {
-  0% {
-    transform: translateY(0%);
+  0%, 100% { transform: translateY(0); }
+  15% { transform: translateY(-12%); }
+  30% { transform: translateY(8%); }
+  45% { transform: translateY(-8%); }
+  60% { transform: translateY(5%); }
+  75% { transform: translateY(-3%); }
+}
+
+.userMsg:hover {
+  animation: wobble 2s ease-in-out infinite;
+}
+
+/* 地图 / 图表 */
+.popular-locations-box .IpChart {
+  display: block;
+  width: 100% !important;
+  height: 260px !important;
+  max-height: 260px;
+}
+
+@media (max-width: 1100px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  15% {
-    transform: translateY(-25%);
+  .right-column {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
   }
 
-  30% {
-    transform: translateY(20%);
-  }
-
-  45% {
-    transform: translateY(-15%);
-  }
-
-  60% {
-    transform: translateY(10%);
-  }
-
-  75% {
-    transform: translateY(-5%);
-  }
-
-  100% {
-    transform: translateY(0%);
+  .right-column > * {
+    margin-bottom: 0;
   }
 }
-.popular-locations-box {
-  background-color: #f2f2f2;
-  border-radius: 10px;
-  padding: 20px;
-}
-@media (max-width: 1400px) {
+
+@media (max-width: 640px) {
+  .body {
+    padding-top: calc(var(--header-h) + 20px);
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .scene {
+    height: 74px;
+  }
+
+  .text-container {
+    font-size: clamp(20px, 7vw, 34px);
+    line-height: 74px;
+    letter-spacing: 0.08em;
+  }
+
+  .name-option {
+    gap: 10px 18px;
+  }
+
+  .name-option-label {
+    font-size: 12.5px;
+  }
+
+  .name-option-label input[type="radio"] {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+  }
+
+  .message_board {
+    height: 150px;
+  }
+
+  .comment-module,
+  .profile-box,
+  .likebox,
   .popular-locations-box {
-    width: 350px;
-    height: 450px;
+    padding: 14px;
+  }
+
+  .name-input input {
+    width: 100%;
   }
 }
 </style>

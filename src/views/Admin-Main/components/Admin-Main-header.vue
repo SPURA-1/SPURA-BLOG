@@ -18,8 +18,8 @@
         mode="horizontal"
         @select="handleSelect"
         :default-active="activePath"
-        background-color="#23262E"
-        text-color="#fff"
+        background-color="#070d16"
+        text-color="#acc4de"
         :active-text-color="SettingColor"
       >
         <el-submenu index="1">
@@ -29,6 +29,7 @@
               :src="ImageUrl + userData.userImage"
               alt="userImage"
               class="avatar"
+              @error="onAvatarError"
             />
             <span>个人中心</span>
           </template>
@@ -76,6 +77,12 @@ export default {
     ...mapGetters(['userData']),
   },
   methods: {
+    // 头像文件缺失时兜底为默认图
+    onAvatarError(e) {
+      if (e.target.dataset.fallback) return;
+      e.target.dataset.fallback = '1';
+      e.target.src = require('@/assets/Main/logo.png');
+    },
     // 退出提示用户
     logoutHandler() {
       this.$confirm("确定退出吗", "提示", {

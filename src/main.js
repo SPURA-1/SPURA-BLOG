@@ -3,6 +3,8 @@ import App from './App.vue'
 import router from './router'
 import store from './store'
 import 'element-ui/lib/theme-chalk/index.css'
+// 科幻主题层（必须排在 element 之后，才能覆盖其默认皮肤）
+import '@/assets/scifi.css'
 import axios from 'axios'
 
 import { has } from './utils/ButtonPermissions';

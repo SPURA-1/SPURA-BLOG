@@ -1,80 +1,71 @@
 <template>
-  <div>
+  <div class="m-home">
     <!-- 头部图片走马灯 -->
-    <div class="image_body">
+    <div class="hero">
       <el-carousel
-        :interval="4000"
-        arrow="always"
+        :interval="4200"
+        arrow="hover"
         indicator-position="none"
-        height="30vh"
+        height="198px"
       >
         <el-carousel-item
           v-for="(image, index) in carouselImages"
           :key="index"
         >
-          <img
-            :src="ImageUrl+image"
-            alt="Carousel Image"
-            style="max-width: 100%; max-height: 100%; object-fit: contain;"
-          />
+          <div class="hero-slide">
+            <img
+              :src="ImageUrl + image"
+              alt=""
+              @error="onHeroError($event, index)"
+            >
+          </div>
         </el-carousel-item>
       </el-carousel>
+      <div class="hero-mask">
+        <span class="hero-tag">SYS // 01 HOME</span>
+        <h1 class="hero-title">SPURA<span>//BLOG</span></h1>
+        <p class="hero-sub">技术手记 · 前端 / 后端 / 折腾记录</p>
+      </div>
     </div>
-    <!-- 下划线 -->
-    <div class="separator"></div>
+
     <!-- 文字描述 -->
-    <el-card class="card">
-      <div class="description">
-        <p>
-          &emsp;欢迎来到我的个人博客！这里是我分享思考、学习和经验的地方。我将在这里发布关于技术、生活、学术等方面的文章。希望我的分享能够为你提供一些有价值的信息，并激发更多的思考。
-        </p>
-      </div>
-    </el-card>
+    <div class="panel">
+      <span class="panel-label">// INTRO</span>
+      <p class="intro">
+        欢迎来到我的个人博客！这里是我分享思考、学习和经验的地方。我将在这里发布关于技术、生活、学术等方面的文章。希望我的分享能够为你提供一些有价值的信息，并激发更多的思考。
+      </p>
+    </div>
+
     <!-- 最近文章 -->
-    <el-card class="card">
-      <div
-        slot="header"
-        class="clearfix"
-      >
-        <h3>最近文章</h3>
-      </div>
-      <div class="recent-posts">
+    <div class="panel">
+      <span class="panel-label">// RECENT POSTS</span>
+      <div class="post-list">
         <div
-          class="post-card"
+          class="post-row"
           v-for="(post, index) in recentPosts"
           :key="index"
+          @click="navigateToArticle(post.id)"
         >
-          <!-- 插入图片 -->
-          <!-- <img
-            :src="post.thumbnail"
-            alt="Post Thumbnail"
-          /> -->
-          <div class="post-info">
-            <h3 @click="navigateToArticle(post.id)">{{ post.title }}</h3>
-            <p class="date">{{ post.date }}</p>
-          </div>
+          <span class="post-idx">{{ String(index + 1).padStart(2, '0') }}</span>
+          <span class="post-title">{{ post.title }}</span>
+          <span class="post-date">{{ post.date }}</span>
         </div>
+        <div v-if="!recentPosts.length" class="post-empty">// 暂无文章数据</div>
       </div>
-    </el-card>
-    <!-- 下方其他内容 -->
-    <el-card class="card">
-      <div
-        slot="header"
-        class="clearfix"
-      >
-        <h3>能力</h3>
-      </div>
-      <div>
-        <BasicRadarChart :chartData="chartData" />
-      </div>
-    </el-card>
-    <el-card class="card">
-      <div class="description">
-        <p>
-          &emsp;如果你有任何问题、建议或想法，欢迎留言。谢谢你的光临，希望你在这里找到有趣和有益的内容！
-        </p>
-      </div>
-    </el-card>
+    </div>
+
+    <!-- 能力雷达 -->
+    <div class="panel">
+      <span class="panel-label">// CAPABILITY</span>
+      <BasicRadarChart :chartData="chartData" chartHeight="15rem" />
+    </div>
+
+    <div class="panel">
+      <span class="panel-label">// CONTACT</span>
+      <p class="intro">
+        如果你有任何问题、建议或想法，欢迎留言。谢谢你的光临，希望你在这里找到有趣和有益的内容！
+      </p>
+    </div>
   </div>
 </template>
 
@@ -82,6 +73,10 @@
 import { getNewArticlesTwo } from '@/api/ArticleList.api';
 import { getlandscapeImages } from '@/api/homePage.api';
 import BasicRadarChart from '@/components/ECharts/BasicRadarChart.vue';
+import fallbackCoast from '@/assets/scifi/coast.jpg';
+import fallbackCity from '@/assets/scifi/city.jpg';
+import fallbackMount from '@/assets/scifi/mount.jpg';
+const HERO_FALLBACKS = [fallbackCoast, fallbackCity, fallbackMount];
 export default {
   components: {
     BasicRadarChart
@@ -123,6 +118,12 @@ export default {
     this.getReportListData();
   },
   methods: {
+    onHeroError(e, index = 0) {
+      const el = e.target;
+      if (el.dataset.fallback) return;
+      el.dataset.fallback = '1';
+      el.src = HERO_FALLBACKS[index % HERO_FALLBACKS.length];
+    },
     // 获取跑马灯照片
     getImagesList() {
       getlandscapeImages()
@@ -168,60 +169,161 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.separator {
-  margin: 20px 0;
-  height: 1px;
-  background-color: #ccc;
-  width: 80%; /* 设置分隔线宽度 */
-  margin-left: auto; /* 左侧自动对齐 */
-  margin-right: auto; /* 右侧自动对齐 */
+.m-home {
+  padding: calc(var(--header-h) + 12px) 12px 28px;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
-.card {
-  width: 90%;
-  margin-left: auto;
-  margin-right: auto;
+.hero {
+  position: relative;
+  height: 198px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+
+  ::v-deep .el-carousel,
+  ::v-deep .el-carousel__container {
+    height: 198px;
+  }
+
+  ::v-deep .el-carousel__arrow {
+    width: 26px;
+    height: 26px;
+    background: rgba(4, 8, 16, 0.6);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    font-size: 12px;
+  }
+}
+
+.hero-slide {
+  width: 100%;
+  height: 100%;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85) brightness(0.7);
+  }
+}
+
+.hero-mask {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, transparent, rgba(4, 6, 12, 0.94));
+  pointer-events: none;
+}
+
+.hero-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+}
+
+.hero-title {
+  margin: 4px 0 2px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #eaf9ff;
+
+  span {
+    color: var(--cyan);
+    font-weight: 400;
+  }
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-mute);
+}
+
+.panel {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 16px 14px 16px;
+  background: rgba(9, 16, 28, 0.76);
+  border: 1px solid rgba(34, 211, 238, 0.14);
+  border-top: 2px solid rgba(34, 211, 238, 0.42);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+.panel-label {
+  display: block;
   margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(34, 211, 238, 0.75);
 }
 
-.description {
-  /* text-align: center; */
-  padding: 20px 0 0 0;
-  font-size: 16px;
-  color: #666;
-}
-.description p {
-  text-indent: 1em; /* 设置首行缩进 */
-  margin-bottom: 1.5em; /* 设置段落间距 */
+.intro {
+  margin: 0;
+  text-indent: 1em;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--text-dim);
 }
 
-/* 设置最近文章 */
-.recent-posts {
+.post-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
 }
 
-.post-card {
-  display: flex;
-  margin-bottom: 15px;
+.post-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 2px;
+  border-bottom: 1px dashed rgba(120, 165, 210, 0.16);
+  cursor: pointer;
+  transition: background 0.2s ease, padding-left 0.2s ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active,
+  &:hover {
+    background: rgba(34, 211, 238, 0.07);
+    padding-left: 6px;
+  }
 }
 
-.post-card img {
-  width: 10vh; /* 调整图片宽度 */
-  height: 10vh; /* 调整图片高度 */
-  object-fit: cover;
-  margin-right: 15px; /* 调整图片和文本之间的间距 */
+.post-idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(34, 211, 238, 0.7);
 }
 
-.post-info {
-  // display: flex;
+.post-title {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #e2f2ff;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.date {
-  font-size: 14px;
-  color: #888;
-  align-self: flex-end; /* 将日期推到右下角 */
-  margin-top: 5px;
-  padding-left: 21vh;
+.post-date {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+.post-empty {
+  padding: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-mute);
 }
 </style>

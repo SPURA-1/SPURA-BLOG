@@ -43,10 +43,11 @@ export default {
   padding: 0;
   box-sizing: border-box;
 }
-@media (max-width: 600px) {
-  * {
-    width: 100%;
-  }
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;

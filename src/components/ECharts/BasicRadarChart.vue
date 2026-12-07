@@ -49,27 +49,49 @@ export default {
     createChart() {
       this.chart = Echarts.init(this.$refs.BasicRadarChart);
       const option = {
+        color: ['#22d3ee', '#a855f7', '#f472b6', '#38bdf8'],
         legend: {
-          left: '1%',
-          orient: "vertical", // 垂直排列
+          bottom: 0,
+          orient: 'horizontal',
+          itemWidth: 10,
+          itemHeight: 10,
           data: this.chartData.legendData || [],
           textStyle: {
-            fontSize: 12,
-            color: "#1E1E1E",
+            fontSize: 11,
+            color: '#8fa1b8',
           },
-          // top: 'bottom',
         },
         radar: {
-          // shape: 'circle',
-          indicator: this.chartData.indicator || []
+          center: ['50%', '46%'],
+          radius: '62%',
+          splitNumber: 4,
+          axisName: {
+            color: '#9fb6cd',
+            fontSize: 11,
+          },
+          axisLine: {
+            lineStyle: { color: 'rgba(34, 211, 238, 0.22)' },
+          },
+          splitLine: {
+            lineStyle: { color: 'rgba(34, 211, 238, 0.18)' },
+          },
+          splitArea: {
+            areaStyle: {
+              color: ['rgba(34, 211, 238, 0.04)', 'rgba(168, 85, 247, 0.04)'],
+            },
+          },
+          indicator: this.chartData.indicator || [],
         },
         series: [
           {
             name: this.chartData.seriesName || '',
             type: 'radar',
-            data: this.chartData.seriesData || []
-          }
-        ]
+            symbolSize: 4,
+            lineStyle: { width: 1.6 },
+            areaStyle: { opacity: 0.18 },
+            data: this.chartData.seriesData || [],
+          },
+        ],
       };
       this.chart.setOption(option)
     }

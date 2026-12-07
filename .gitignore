@@ -27,3 +27,6 @@ server/node_modules
 server/uploads
 server/temp
 server/.env
+
+# 本地开发自查脚本（截图/探针）
+tools/

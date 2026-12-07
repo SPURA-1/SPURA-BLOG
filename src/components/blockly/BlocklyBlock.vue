@@ -1,5 +1,5 @@
 <template>
-  <div id="body" style="margin-top:80px;">
+  <div id="body">
     <div class="btnnav">
       <el-button @click="getLuaCode">获取Lua code</el-button>
       <!-- <el-button @click="getWorkspaceXml">保存代码</el-button> -->
@@ -1014,14 +1014,23 @@ export default {
 }
 </script>
 
-<style  scoped>
-.body {
-  margin-top: 800px;
+<style scoped>
+#body {
+  box-sizing: border-box;
+  padding: calc(var(--header-h) + 20px) 20px 24px;
 }
 
 .btnnav {
-  height: 50px;
-  /* display: flex; */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.btnnav .el-button {
+  margin: 0;
 }
 
 .dialog-footer {
@@ -1032,34 +1041,147 @@ export default {
 
 .rightaside {
   display: flex;
+  gap: 14px;
+  align-items: stretch;
+  height: calc(100vh - var(--header-h) - 128px);
+  min-height: 520px;
 }
 
 #blocklyDiv {
-  height: 700px;
-  width: 1300px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 1px solid rgba(34, 211, 238, 0.2);
 }
 
-#screen-top {
-  height: 345px;
-  width: 500px;
-  border: 1px solid;
-  border-color: rgb(188, 188, 188);
-  margin-left: 10px;
-  flex-wrap: wrap;
+#screen-top,
+#screen-bottom {
+  width: 340px;
+  height: calc(50% - 7px);
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: rgba(9, 16, 28, 0.8);
+  border: 1px solid rgba(34, 211, 238, 0.18);
 }
 
 #screen-bottom {
-  height: 345px;
-  width: 500px;
-  border: 1px solid;
-  border-color: rgb(188, 188, 188);
-  margin-left: 10px;
-  margin-top: 10px;
-  flex-wrap: wrap;
+  display: flex;
+  flex-direction: column;
+}
+
+#screen-top {
+  margin-bottom: 14px;
 }
 
 .a-label {
-  font-size: large;
-  margin: 10px;
+  display: inline-block;
+  padding-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #9fe9f7;
+  border-left: 2px solid var(--cyan);
+}
+
+#code-box {
+  flex: 1;
+  margin-top: 10px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Blockly 画布深色化 */
+#blocklyDiv ::v-deep .blocklySvg,
+#blocklyDiv ::v-deep .blocklyWorkspace {
+  background: transparent;
+}
+
+#blocklyDiv ::v-deep .blocklyMainBackground {
+  fill: #080f1a !important;
+  stroke: rgba(34, 211, 238, 0.16) !important;
+}
+
+#blocklyDiv ::v-deep .blocklyToolboxDiv {
+  background: #070d16 !important;
+  border-right: 1px solid rgba(34, 211, 238, 0.14);
+}
+
+#blocklyDiv ::v-deep .blocklyTreeLabel {
+  font-family: "Bahnschrift", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  color: #acc4de;
+}
+
+#blocklyDiv ::v-deep .blocklyTreeRow {
+  border-left: 2px solid transparent;
+}
+
+#blocklyDiv ::v-deep .blocklyTreeRow:hover .blocklyTreeLabel {
+  color: #d8f4ff;
+}
+
+#blocklyDiv ::v-deep .blocklyTreeSelected {
+  background-color: rgba(34, 211, 238, 0.18) !important;
+  border-left-color: #22d3ee;
+}
+
+#blocklyDiv ::v-deep .blocklyTreeSelected .blocklyTreeLabel {
+  color: #fff;
+}
+
+#blocklyDiv ::v-deep .blocklyFlyout {
+  fill: #0a1220 !important;
+  stroke: rgba(34, 211, 238, 0.2) !important;
+}
+
+#blocklyDiv ::v-deep .blocklyFlyoutButton .blocklyText {
+  fill: #9fe9f7 !important;
+}
+
+#blocklyDiv ::v-deep .blocklyScrollbarHandle {
+  fill: rgba(34, 211, 238, 0.35) !important;
+}
+
+@media (max-width: 1280px) {
+  .rightaside {
+    flex-direction: column;
+    height: auto;
+  }
+
+  #blocklyDiv {
+    width: 100%;
+    height: 62vh;
+  }
+
+  #screen-top,
+  #screen-bottom {
+    width: 100%;
+    height: 200px;
+  }
+
+  #screen-top {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  #body {
+    padding: calc(var(--header-h) + 14px) 12px 20px;
+  }
+
+  .btnnav {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 8px;
+  }
+
+  #blocklyDiv {
+    height: 55vh;
+  }
 }
 </style>

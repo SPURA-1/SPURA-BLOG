@@ -1,83 +1,93 @@
 <template>
-  <div class="main_wrapper">
-    <div class="game_page">
-      <div class="game_area">
-        <div
-          class="game_container"
-          v-for="game in games"
-          :key="game.id"
-          @mouseover="showDescription(game)"
-          @touchstart="handleTouchStart(game)"
-          @touchend="handleTouchEnd()"
-          @click="showGame(game)"
-        >
-          <div class="game_cover">
-            <img
-              :src="ImageUrl+game.cover"
-              alt="Game Cover"
-            >
+  <div class="page">
+    <div class="sc-container">
+      <header class="page-head">
+        <p class="hud-label">ARCADE · {{ String(games.length).padStart(2, '0') }} MODULES</p>
+        <h1 class="page-title">游戏厅</h1>
+        <p class="page-desc">悬停查看模块说明，点击封面直接载入游戏。</p>
+      </header>
+
+      <div class="game_page">
+        <div class="game_area">
+          <div
+            class="game_container hud-panel hud-panel--hover"
+            v-for="(game, index) in games"
+            :key="game.id"
+            @mouseover="showDescription(game)"
+            @touchstart="handleTouchStart(game)"
+            @touchend="handleTouchEnd()"
+            @click="showGame(game)"
+          >
+            <div class="game_cover">
+              <img :src="ImageUrl + game.cover" alt="Game Cover" @error="onImgError($event, index)">
+              <span class="game_cover__play">PLAY</span>
+            </div>
+            <div class="game_name">{{ game.name }}</div>
+          </div>
+
+          <div v-if="!games.length" class="empty">正在同步游戏模块...</div>
+        </div>
+
+        <div class="description_area hud-panel" v-if="selectedGame && !isMobile">
+          <div class="hud-head">
+            <span class="hud-head__idx">BRIEF</span>
+            <span class="hud-head__title">{{ selectedGame.name }}</span>
+            <span class="hud-head__line"></span>
+            <span class="hud-head__dot"></span>
+          </div>
+          <div class="description_container">
+            <div class="game_description" v-html="selectedGame.description"></div>
+            <p class="hint">// 点击封面载入全屏运行</p>
           </div>
         </div>
-      </div>
-      <div
-        class="description_area"
-        v-if="selectedGame && !isMobile"
-      >
-        <div class="description_container">
-          <div class="game_description">
-            <h3>{{ selectedGame.name }}</h3>
-            <!-- <p>{{ selectedGame.description }}</p> -->
-            <div v-html="selectedGame.description"></div>
+
+        <div class="description_area hud-panel" v-else-if="!isMobile">
+          <div class="hud-head">
+            <span class="hud-head__idx">BRIEF</span>
+            <span class="hud-head__title">操作说明</span>
+            <span class="hud-head__line"></span>
+            <span class="hud-head__dot"></span>
+          </div>
+          <div class="description_container">
+            <p class="hint">将光标移到左侧任意封面，即可在此查看游戏简介与技术说明。</p>
+            <p class="hint">// 支持键盘方向键 / 触屏操作</p>
           </div>
         </div>
-      </div>
-      <div
-        class="description_area"
-        v-if="!selectedGame"
-      >
-        <p>外部触摸游戏封面以查看游戏介绍</p>
-        <p>TEST</p>
       </div>
     </div>
-    <!-- 游戏界面组件 -->
-    <!-- 游戏弹出界面过渡 -->
+
+    <!-- 游戏弹出界面 -->
     <transition name="game-popup">
-      <div
-        v-if="showGamePopup"
-        class="game-popup"
-      >
-        <h3>{{ selectedGame.name }}</h3>
-        <!-- 放置游戏比如马里奥的内容 -->
-        <!-- 在主页面中显示你的游戏组件 -->
+      <div v-if="showGamePopup" class="game-popup">
+        <div class="game-popup__bar">
+          <span class="game-popup__title">{{ selectedGame.name }}</span>
+          <button @click="closeGamePopup" class="close-button" type="button">✕</button>
+        </div>
         <div class="gamebody">
           <component :is="selectedGame.componentName" />
         </div>
-        <button
-          @click="closeGamePopup"
-          class="close-button"
-        >X</button>
       </div>
     </transition>
-    <!-- 遮罩层 -->
-    <div
-      v-if="showGamePopup"
-      class="overlay"
-    ></div>
+    <div v-if="showGamePopup" class="overlay" @click="closeGamePopup"></div>
   </div>
 </template>
 
 <script>
 import { getGamesList, FileUpdate, getTetrisGame } from '@/api/GameList.api'
-import MarioGame from "@/views/Games/MarioGame.vue"; // 导入游戏组件
-import TetrisGame from "@/views/Games/TetrisGame.vue"; // 导入游戏组件
-import MarblesGame from "@/views/Games/MarblesGame.vue"; // 导入游戏组件
+import MarioGame from "@/views/Games/MarioGame.vue";
+import TetrisGame from "@/views/Games/TetrisGame.vue";
+import MarblesGame from "@/views/Games/MarblesGame.vue";
+import fallbackPoster from '@/assets/scifi/poster-3.jpg'
+import fallbackCity from '@/assets/scifi/city.jpg'
+import fallbackMount from '@/assets/scifi/mount.jpg'
+
+const FALLBACK_COVERS = [fallbackPoster, fallbackCity, fallbackMount]
 
 export default {
   components: {
     MarioGame,
     TetrisGame,
     MarblesGame
-    // 其他组件
   },
   data() {
     return {
@@ -86,11 +96,10 @@ export default {
       selectedGame: null,
       touchStartTime: 0,
       isMobile: false,
-      showGamePopup: false, // 控制游戏弹出界面的显示与隐藏
+      showGamePopup: false,
     };
   },
   created() {
-    // 在页面创建时重置滚动条位置
     window.scrollTo(0, 0);
     this.getGamesALLList();
   },
@@ -98,19 +107,21 @@ export default {
     this.isMobile = this.isMobileDevice();
   },
   methods: {
-    // 获取所有游戏列表
     getGamesALLList() {
       getGamesList()
         .then(res => {
           if (res.status === 200) {
             this.games = res.data.games
-          } else {
-            console.log('报错');
           }
         })
         .catch(err => {
           console.log(err, 'AXIOS');
         })
+    },
+    onImgError(e, index = 0) {
+      if (e.target.dataset.fallback) return;
+      e.target.dataset.fallback = '1';
+      e.target.src = FALLBACK_COVERS[index % FALLBACK_COVERS.length];
     },
     showDescription(game) {
       if (!this.isMobile) {
@@ -129,7 +140,6 @@ export default {
     handleTouchEnd() {
       if (this.isMobile) {
         const touchEndTime = new Date().getTime();
-        // 设置延迟隐藏游戏介绍，避免在短时间内即使触摸离开也立即隐藏
         setTimeout(() => {
           if (touchEndTime - this.touchStartTime > 100) {
             this.hideDescription();
@@ -142,210 +152,284 @@ export default {
         navigator.userAgent
       );
     },
-    // 游戏界面
-    // 打开游戏弹出界面
     showGame(game) {
       this.selectedGame = game;
       this.showGamePopup = true;
       this.stopScroll();
-      // document.body.style.overflow = 'hidden'; // 禁止页面滚动,两个办法都可以
     },
-
-    // 关闭游戏弹出界面
     closeGamePopup() {
-      this.selectedGame = null;
       this.showGamePopup = false;
       this.canScroll();
     },
-    //禁止滚动
-
     stopScroll() {
       var mo = function (e) { e.preventDefault(); };
       document.body.style.overflow = 'hidden';
-      document.addEventListener("touchmove", mo, false);//禁止页面滑动
+      document.addEventListener("touchmove", mo, false);
     },
-
-    /***取消滑动限制***/
     canScroll() {
       var mo = function (e) { e.preventDefault(); };
-      document.body.style.overflow = '';//出现滚动条
+      document.body.style.overflow = '';
       document.removeEventListener("touchmove", mo, false);
     },
-
   },
 };
 </script>
 
 <style>
-.main_wrapper {
-  /* display: flex; */
-  justify-content: center;
-  padding-top: 80px;
-  margin-left: 200px;
-  margin-right: 200px;
-  margin-bottom: 10px;
-  min-height: calc(100vh - 80px);
-  background-color: #f9f9f9;
+.page {
+  padding-top: calc(var(--header-h) + 32px);
+  padding-bottom: 40px;
+  min-height: 100vh;
+}
+
+.page-head {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin: 10px 0 6px;
+  font-size: clamp(26px, 3.4vw, 40px);
+  letter-spacing: 0.14em;
+  color: #eefbff;
+  text-shadow: 0 0 24px rgba(34, 211, 238, 0.3);
+}
+
+.page-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-mute);
 }
 
 .game_page {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
 }
 
 .game_area {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: 10px 50px;
-  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+  align-content: start;
 }
 
 .game_container {
-  width: 150px;
-  height: 150px;
-  margin: 10px;
-  perspective: 1000px;
-  transform-style: preserve-3d;
-  transition: transform 0.3s ease;
+  padding: 10px;
   cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  transform-style: preserve-3d;
 }
 
 .game_container:hover {
-  transform: rotateY(10deg);
+  transform: translateY(-4px);
 }
 
 .game_cover {
   position: relative;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  aspect-ratio: 1 / 1;
+  background: #0a1220;
+  border: 1px solid rgba(34, 211, 238, 0.16);
 }
 
 .game_cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: saturate(0.9) brightness(0.85);
+  transition: transform 0.5s ease, filter 0.4s ease;
 }
 
+.game_container:hover .game_cover img {
+  transform: scale(1.06);
+  filter: saturate(1.05) brightness(1);
+}
+
+.game_cover__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: #a5f3ff;
+  background: rgba(4, 8, 16, 0.62);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.game_container:hover .game_cover__play {
+  opacity: 1;
+}
+
+.game_name {
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 50px 20px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--text-mute);
+  border: 1px dashed rgba(34, 211, 238, 0.2);
+}
+
+/* 说明栏 */
 .description_area {
-  flex-basis: 350px; /* 设置介绍区的初始宽度为300px */
-  margin-top: 20px;
-  margin-right: 50px;
-  height: 740px;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  background-color: #fff;
+  position: sticky;
+  top: calc(var(--header-h) + 20px);
+  padding: 0 0 18px;
+  overflow: hidden;
 }
 
 .description_container {
-  min-height: 200px; /* 设置固定高度 */
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
 }
 
 .game_description {
-  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--text);
+  word-break: break-word;
 }
 
 .game_description h3 {
-  margin-bottom: 10px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: #d8f4ff;
 }
 
-/* 移动设备样式调整 */
-@media (max-width: 768px) {
-  .main_wrapper {
-    display: flex;
-    justify-content: center;
-    padding-top: 80px;
-    margin-left: 0px;
-    margin-right: 0px;
-    min-height: auto;
-    width: 100%;
-    background-color: #f9f9f9;
-  }
-
-  .game_page {
-    display: block;
-  }
-  .game_container {
-    width: calc(50% - 20px); /* 在一行中显示两个元素并留有间距 */
-    height: 200px; /* 设置适合移动设备的高度 */
-  }
-  .game_area {
-    display: flex;
-    flex-wrap: wrap; /* 将元素换行为多行 */
-    justify-content: center; /* 水平居中显示元素 */
-    height: auto;
-  }
-
-  .description_area {
-    height: auto;
-    margin: 0px;
-  }
+.game_description a {
+  color: var(--cyan);
 }
 
-/* 点击游戏后展开游戏界面的过渡效果 */
+.game_description img {
+  max-width: 100%;
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  color: var(--text-mute);
+}
+
+/* 弹出层 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(2, 5, 10, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.game-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  width: min(1080px, 92vw);
+  height: min(760px, 88vh);
+  transform: translate(-50%, -50%);
+  background: #060c16;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 80px -20px rgba(34, 211, 238, 0.5), 0 30px 80px -30px #000;
+}
+
+.game-popup__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+.game-popup__title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #9fe9f7;
+}
+
+.close-button {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-dim);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  transition: all 0.2s ease;
+}
+
+.close-button:hover {
+  color: #04080f;
+  background: var(--cyan);
+}
+
+.gamebody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+
 .game-popup-enter-active,
 .game-popup-leave-active {
-  transition: opacity 0.5s, transform 0.5s;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .game-popup-enter,
 .game-popup-leave-to {
   opacity: 0;
-  transform: scale(0);
+  transform: translate(-50%, -50%) scale(0.94);
 }
 
-/* 游戏界面样式 */
-/* 游戏弹出界面样式 */
-.game-popup {
-  width: 80%;
-  height: 80%;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 9999;
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 5px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  max-width: 80%;
-  max-height: 80%;
-  /* overflow: auto; */
+@media (max-width: 1080px) {
+  .game_page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .description_area {
+    position: static;
+  }
 }
 
-.gamebody {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-}
+@media (max-width: 640px) {
+  .page {
+    padding-top: calc(var(--header-h) + 20px);
+  }
 
-/* 关闭按钮样式 */
-.close-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 18px;
-  cursor: pointer;
-  background: none;
-  border: none;
-}
+  .game_area {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-/* 遮罩层样式 */
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 9998;
+  .game-popup {
+    width: 94vw;
+    height: 86vh;
+  }
 }
 </style>

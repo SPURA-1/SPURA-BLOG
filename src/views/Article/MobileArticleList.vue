@@ -15,14 +15,19 @@
       <div class="articles">
         <div v-for="article in articles" :key="article.id" class="article" @click="navigateToArticle(article.id)">
           <div class="image-container">
-            <img class="image_cover" :src="ImageUrl+article.image_path" alt="文章图片" v-if="article.image_path" />
+            <img
+              class="image_cover"
+              :src="coverSrc(article) || FALLBACK_COVERS[article.id % 3]"
+              alt="文章图片"
+              @error="onCoverError($event, article)"
+            />
           </div>
           <div class="article-details">
             <h2>{{ article.title }}</h2>
             <p class="article-content">{{ truncateContent(article.Introduction) }}</p>
             <div class="article-meta">
-              <p class="" style="display:flex;justify-content: flex-end;">{{ article.category }}</p>
-              <p style="display:flex;justify-content: flex-end;">{{ article.publish_date }}</p>
+              <p class="cat" v-if="article.category">{{ article.category }}</p>
+              <p class="date">{{ article.publish_date }}</p>
             </div>
           </div>
         </div>
@@ -40,12 +45,17 @@
 
 <script>
 import { getart, getCategoriesList, searchArticles } from '@/api/ArticleList.api'
+import coverCity from '@/assets/scifi/city.jpg'
+import coverCoast from '@/assets/scifi/coast.jpg'
+import coverMount from '@/assets/scifi/mount.jpg'
+const FALLBACK_COVERS = [coverCoast, coverMount, coverCity]
 export default {
   components: {
 
   },
   data() {
     return {
+      FALLBACK_COVERS,
       ImageUrl: this.$store.state.ImageUrl,
       // 图片走马灯的图片数组
       carouselImages: [],
@@ -69,6 +79,20 @@ export default {
     }
   },
   methods: {
+    coverSrc(article) {
+      return article && article.image_path ? this.ImageUrl + article.image_path : ''
+    },
+    onCoverError(e, article) {
+      const el = e.target
+      if (el.dataset.fallback === '2') return
+      if (el.dataset.fallback === '1') {
+        el.dataset.fallback = '2'
+        el.style.display = 'none'
+        return
+      }
+      el.dataset.fallback = '1'
+      el.src = FALLBACK_COVERS[(Number(article && article.id) || 0) % FALLBACK_COVERS.length]
+    },
     // 获取分类列表
     fetchCategoryList() {
       getCategoriesList()
@@ -127,118 +151,129 @@ export default {
 };
 </script>
 
+
 <style lang="less" scoped>
 .separator {
-  margin: 20px 0;
+  margin: 16px auto;
   height: 1px;
-  background-color: #ccc;
-  width: 80%; /* 设置分隔线宽度 */
-  margin-left: auto; /* 左侧自动对齐 */
-  margin-right: auto; /* 右侧自动对齐 */
+  width: 88%;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.45), transparent);
 }
 
 .card {
-  width: 90%;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 10px;
+  width: 92%;
+  margin: 0 auto 12px;
+  background: rgba(9, 16, 28, 0.78) !important;
+  border: 1px solid rgba(34, 211, 238, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  ::v-deep .el-card__body {
+    padding: 16px 14px;
+  }
 }
 
 .description {
-  /* text-align: center; */
-  padding: 20px 0 0 0;
-  font-size: 16px;
-  color: #666;
-}
-.description p {
-  text-indent: 1em; /* 设置首行缩进 */
-  margin-bottom: 1.5em; /* 设置段落间距 */
-}
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--text-dim);
 
-/* 设置最近文章 */
-.recent-posts {
-  display: flex;
-  flex-wrap: wrap;
-}
+  p {
+    margin: 0 0 0.8em;
+    text-indent: 1em;
 
-.post-card {
-  display: flex;
-  margin-bottom: 15px;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
 }
-
-.post-card img {
-  width: 10vh; /* 调整图片宽度 */
-  height: 10vh; /* 调整图片高度 */
-  object-fit: cover;
-  margin-right: 15px; /* 调整图片和文本之间的间距 */
-}
-
-.post-info {
-  // display: flex;
-}
-
-.date {
-  font-size: 14px;
-  color: #888;
-  align-self: flex-end; /* 将日期推到右下角 */
-  margin-top: 5px;
-  padding-left: 21vh;
-}
-
-/* 使用 Flexbox 来布局你的文章列表 */
-/* 用于移动响应的调整 */
 
 .articles {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   width: 100%;
 }
 
 .article {
   display: flex;
-  flex-direction: column; /* 为移动设备更改为纵向布局 */
-  background-color: #dfd5d5;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(6, 12, 22, 0.8);
+  border: 1px solid rgba(34, 211, 238, 0.14);
   cursor: pointer;
-  transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
-}
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
 
-.article:hover {
-  background-color: #cfc1c1;
-  transform: translateY(-5px);
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2);
+  &:hover {
+    background: rgba(34, 211, 238, 0.07);
+    border-color: rgba(34, 211, 238, 0.38);
+    transform: translateY(-2px);
+  }
 }
 
 .image-container {
-  width: 50%; /* 图片大小调整为50% */
-  height: auto; /* 自动调整高度 */
-  margin: 0 auto; /* 左右居中 */
-  display: flex;
-  justify-content: center; /* 水平居中 */
-  align-items: center; /* 垂直居中 */
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0a1220;
 }
 
 .image_cover {
-  margin-top: 10px;
-  max-width: 100%; /* 最大宽度100%，确保适应容器大小 */
-  max-height: 100%; /* 最大高度100%，确保适应容器大小 */
-  border-radius: 10px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9) brightness(0.9);
 }
 
 .article-details {
-  padding: 10px;
-}
+  padding: 12px 14px 14px;
 
-.article-details h2 {
-  margin-top: 0;
-  font-size: 18px; /* 为移动设备调整字体大小 */
-  line-height: 1.2; /* 为更好的可读性调整行高 */
+  h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #e6f7ff;
+  }
 }
 
 .article-content {
-  font-size: 14px; /* 为移动设备调整字体大小 */
-  line-height: 1.4; /* 为更好的可读性调整行高 */
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-mute);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 18px;
+
+  p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--text-mute);
+  }
+
+  .cat {
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #8fe6f7;
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.26);
+  }
+
+  .date {
+    margin-left: auto;
+  }
 }
 </style>

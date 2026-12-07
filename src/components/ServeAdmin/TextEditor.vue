@@ -3,14 +3,14 @@
     <!-- 面包屑导航区 -->
     <top-bar />
     <div>
-      <div class="editor-body" style="border: 1px solid #ccc; padding: 10px; margin: 10px 0px;">
+      <div class="editor-body">
         <p class="preview-title">实时预览：</p>
         <div v-html="parsedHtml" class="article-content"></div>
       </div>
     </div>
 
-    <div style="border: 1px solid #ccc;">
-      <Toolbar style="border-bottom: 1px solid #ccc" :editor="editor" :defaultConfig="toolbarConfig" :mode="mode" />
+    <div class="editor-shell">
+      <Toolbar class="editor-toolbar" :editor="editor" :defaultConfig="toolbarConfig" :mode="mode" />
       <Editor style="height: 500px;" v-model="html" :defaultConfig="editorConfig" :mode="mode" @onCreated="onCreated" />
     </div>
     <!-- 添加文章 -->
@@ -304,9 +304,43 @@ export default {
 }
 
 .editor-body {
-  height: 420px;
+  height: 300px;
   overflow: auto;
-  max-height: 800px; /* 设置最大高度 */
+  max-height: 520px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: rgba(8, 15, 26, 0.82);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+}
+
+.preview-title {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: rgba(34, 211, 238, 0.8);
+}
+
+.editor-shell {
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: #080f1a;
+}
+
+.editor-shell .editor-toolbar {
+  border-bottom: 1px solid rgba(34, 211, 238, 0.18);
+}
+
+.article-content ::v-deep h1,
+.article-content ::v-deep h2,
+.article-content ::v-deep h3 {
+  color: #eaf6ff;
+}
+
+.article-content ::v-deep code {
+  background: rgba(34, 211, 238, 0.12);
+  color: #8fe6f7;
+  border: 1px solid rgba(34, 211, 238, 0.2);
 }
 
 #header-container {

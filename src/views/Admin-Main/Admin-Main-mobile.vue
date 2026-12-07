@@ -2,9 +2,8 @@
   <div class="admin-mobile">
     <header
       class="mobile-header"
-      :style="{ background: SettingColor || '#66b1ff' }"
     >
-      <span class="logo">SPURA 后台</span>
+      <span class="logo">SPURA<span class="logo-dim"> // ADMIN</span></span>
       <button
         class="menu-btn"
         @click="showMenu = !showMenu"
@@ -28,7 +27,7 @@
       </ul>
     </nav>
     <main class="mobile-main">
-      <h2 style="color:#409eff">欢迎来到SPURA小站</h2>
+      <h2 class="page-title">欢迎来到SPURA小站</h2>
       <!-- 资源总览 -->
       <div class="overview-section">
         <div
@@ -234,219 +233,281 @@ export default {
 }
 </script>
 
+
 <style scoped>
 .admin-mobile {
   min-height: 100vh;
-  background: #f5f6fa;
+  background: transparent;
   display: flex;
   flex-direction: column;
 }
+
 .mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
+  height: 52px;
   padding: 0 16px;
-  color: #fff;
-  font-size: 18px;
+  background: rgba(6, 11, 20, 0.94);
+  border-bottom: 1px solid rgba(34, 211, 238, 0.28);
+  backdrop-filter: blur(8px);
+  color: #eaf9ff;
 }
+
 .logo {
-  font-weight: bold;
-  letter-spacing: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #eaf9ff;
 }
+
+.logo-dim {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
 .menu-btn {
   background: none;
-  border: none;
-  color: #fff;
-  font-size: 26px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  color: var(--cyan);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 9px;
+  width: auto;
+  min-width: 0;
   cursor: pointer;
 }
+
 .mobile-nav {
   position: absolute;
-  top: 48px; /* 与header高度一致 */
+  top: 52px;
   left: 0;
   right: 0;
-  z-index: 100;
-  background: #fff;
-  border-bottom: 1px solid #eee;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 150;
+  background: rgba(6, 12, 22, 0.98);
+  border-bottom: 1px solid rgba(34, 211, 238, 0.2);
 }
+
 .mobile-nav ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
 .mobile-nav li {
   padding: 14px 20px;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 16px;
+  border-bottom: 1px solid rgba(120, 165, 210, 0.12);
+  font-size: 14px;
+  color: var(--text-dim);
   cursor: pointer;
 }
+
 .mobile-nav li:hover {
-  background: #f5f6fa;
+  background: rgba(34, 211, 238, 0.08);
+  color: var(--cyan);
 }
+
 .mobile-main {
   flex: 1;
-  padding: 24px 16px;
+  padding: 18px 14px 28px;
 }
-.quick-actions {
-  margin-top: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+
+.page-title {
+  margin: 4px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #eaf9ff;
 }
-.quick-actions button {
-  flex: 1 1 40%;
-  padding: 12px 0;
-  background: #409eff;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  margin-bottom: 8px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.quick-actions button:hover {
-  background: #66b1ff;
-}
+
 .overview-section {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin: 28px 0 18px 0;
+  gap: 10px;
+  margin: 16px 0;
   justify-content: space-between;
 }
+
 .overview-card {
   flex: 1 1 45%;
   min-width: 140px;
   display: flex;
   align-items: center;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.06);
-  padding: 18px 14px;
-  background: #fff;
-  margin-bottom: 8px;
-  transition: box-shadow 0.2s;
+  padding: 14px 12px;
+  background: rgba(9, 16, 28, 0.78) !important;
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  border-top: 2px solid rgba(34, 211, 238, 0.45);
+  border-radius: 0;
+  box-shadow: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
+
+.overview-card:active {
+  background: rgba(34, 211, 238, 0.08) !important;
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
 .overview-card .icon {
-  font-size: 32px;
-  margin-right: 16px;
+  font-size: 24px;
+  margin-right: 12px;
+  color: var(--cyan) !important;
 }
+
 .overview-card .info .num {
-  font-size: 22px;
-  font-weight: bold;
-  color: #222;
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 700;
+  color: #7ff0ff;
 }
+
 .overview-card .info .label {
-  font-size: 15px;
-  color: #888;
   margin-top: 2px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-mute);
 }
+
 .section-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #409eff;
-  margin-bottom: 14px;
-  letter-spacing: 1px;
+  margin-bottom: 12px;
+  padding-left: 9px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: rgba(34, 211, 238, 0.85);
+  border-left: 3px solid var(--cyan);
 }
+
 .recent-section {
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.06);
-  padding: 18px 14px;
+  padding: 16px 14px;
+  background: rgba(9, 16, 28, 0.76);
+  border: 1px solid rgba(34, 211, 238, 0.14);
+  border-radius: 0;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
+
 .recent-item {
-  border-bottom: 1px solid #f0f0f0;
   padding: 12px 0;
+  border-bottom: 1px dashed rgba(120, 165, 210, 0.16);
 }
+
 .recent-item:last-child {
   border-bottom: none;
 }
+
 .recent-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #222;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #e2f2ff;
   cursor: pointer;
-  margin-bottom: 4px;
   transition: color 0.2s;
 }
+
 .recent-title:hover {
-  color: #409eff;
+  color: var(--cyan);
 }
+
 .recent-meta {
-  font-size: 13px;
-  color: #888;
-  margin-bottom: 6px;
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 11px;
 }
+
 .category {
-  background: #e0e7ff;
-  color: #409eff;
-  border-radius: 8px;
-  padding: 2px 10px;
-  font-size: 12px;
+  padding: 1px 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #8fe6f7;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.26);
+  border-radius: 0;
 }
+
 .date {
-  color: #aaa;
+  font-family: var(--font-mono);
+  color: var(--text-mute);
 }
+
 .recent-intro {
-  font-size: 14px;
-  color: #666;
   margin-top: 2px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-mute);
 }
+
 .mobile-confirm-mask {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  inset: 0;
+  z-index: 400;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(2, 5, 10, 0.8);
+  backdrop-filter: blur(2px);
 }
+
 .mobile-confirm-box {
-  background: #fff;
-  margin: 5vw;
-  padding: 24px;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 76vw;
+  margin: 0;
+  padding: 22px 20px;
   text-align: center;
+  background: rgba(8, 15, 26, 0.98);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  border-radius: 0;
+  box-shadow: 0 0 40px -12px rgba(34, 211, 238, 0.6);
 }
+
 .mobile-confirm-msg {
-  margin-bottom: 16px;
-  font-size: 18px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--text);
 }
+
 .mobile-confirm-btns {
   display: flex;
-  justify-content: space-around;
-  gap: 16px; /* 增加按钮间距 */
+  justify-content: center;
+  gap: 14px;
 }
-.confirm {
-  background: #409eff;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  padding: 10px 20px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.confirm:hover {
-  background: #66b1ff;
-}
+
+.confirm,
 .cancel {
-  background: #f0f0f0;
-  color: #333;
-  border: none;
-  border-radius: 4px;
-  padding: 10px 20px;
+  padding: 9px 22px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  border-radius: 0;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.2s ease;
 }
+
+.confirm {
+  background: var(--cyan);
+  color: #04121a;
+  border: 1px solid var(--cyan);
+}
+
+.confirm:hover {
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+}
+
+.cancel {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid rgba(120, 165, 210, 0.3);
+}
+
 .cancel:hover {
-  background: #e0e0e0;
+  color: #eaf9ff;
+  border-color: rgba(34, 211, 238, 0.4);
 }
 </style>
