@@ -1,0 +1,25 @@
+{
+  "name": "spura-blog-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SPURA-BLOG 后端服务（Express + MySQL）",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "smoke": "node scripts/smoke.js",
+    "reset-password": "node scripts/reset-password.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dayjs": "^1.11.10",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.9.7",
+    "sharp": "^0.33.4",
+    "svg-captcha": "^1.4.0"
+  }
+}

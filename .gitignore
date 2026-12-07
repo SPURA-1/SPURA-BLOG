@@ -21,3 +21,9 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# 后端
+server/node_modules
+server/uploads
+server/temp
+server/.env

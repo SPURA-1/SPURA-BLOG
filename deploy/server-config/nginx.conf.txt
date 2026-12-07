@@ -1,0 +1,152 @@
+user  www www;
+worker_processes auto;
+error_log  /www/wwwlogs/nginx_error.log  crit;
+pid        /www/server/nginx/logs/nginx.pid;
+worker_rlimit_nofile 51200;
+
+stream {
+    log_format tcp_format '$time_local|$remote_addr|$protocol|$status|$bytes_sent|$bytes_received|$session_time|$upstream_addr|$upstream_bytes_sent|$upstream_bytes_received|$upstream_connect_time';
+  
+    access_log /www/wwwlogs/tcp-access.log tcp_format;
+    error_log /www/wwwlogs/tcp-error.log;
+    include /www/server/panel/vhost/nginx/tcp/*.conf;
+}
+
+events
+    {
+        use epoll;
+        worker_connections 51200;
+        multi_accept on;
+    }
+
+http
+    {
+        include       mime.types;
+		#include luawaf.conf;
+
+		include proxy.conf;
+
+        default_type  application/octet-stream;
+
+        server_names_hash_bucket_size 512;
+        client_header_buffer_size 32k;
+        large_client_header_buffers 4 32k;
+        client_max_body_size 50m;
+
+        sendfile   on;
+        tcp_nopush on;
+
+        keepalive_timeout 60;
+
+        tcp_nodelay on;
+
+        fastcgi_connect_timeout 300;
+        fastcgi_send_timeout 300;
+        fastcgi_read_timeout 300;
+        fastcgi_buffer_size 64k;
+        fastcgi_buffers 4 64k;
+        fastcgi_busy_buffers_size 128k;
+        fastcgi_temp_file_write_size 256k;
+		fastcgi_intercept_errors on;
+
+        gzip on;
+        # gzip_static on; 为新增
+        gzip_static on; 
+        gzip_min_length 2k;
+        gzip_buffers     16 8k;
+        gzip_http_version 1.1;
+        gzip_comp_level 6;
+        gzip_types     text/plain text/html text/css application/json application/javascript application/x-javascript text/javascript application/xml;
+        gzip_vary on;
+        gzip_proxied   expired no-cache no-store private auth;
+        gzip_disable   "MSIE [1-6]\.";
+
+        limit_conn_zone $binary_remote_addr zone=perip:10m;
+		    limit_conn_zone $server_name zone=perserver:10m;
+
+        server_tokens off;
+        access_log off;
+
+server
+    {
+        listen 555;
+
+        server_name phpmyadmin;
+        index index.html index.htm index.php;
+        root  /www/server/phpmyadmin;
+
+    # 添加 CORS 头部
+    location / {
+        add_header 'Access-Control-Allow-Origin' 'http://47.115.231.184:80';
+        add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS';
+        add_header 'Access-Control-Allow-Headers' 'Authorization';
+        add_header 'Access-Control-Allow-Credentials' 'true';
+
+        # ... 其他配置项 ...
+    }
+
+        #error_page   404   /404.html;
+        include enable-php.conf;
+
+        location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$
+        {
+            expires      30d;
+        }
+
+        location ~ .*\.(js|css)?$
+        {
+            expires      12h;
+        }
+
+        location ~ /\.
+        {
+            deny all;
+        }
+
+        access_log  /www/wwwlogs/access.log;
+    }
+
+server
+    {
+        listen 80;
+
+        server_name 47.115.231.184;
+        index index.html index.htm;
+        root  /www/wwwroot/SPURABLOG/dist;
+
+# 添加 CORS 头部
+    location / {
+        add_header 'Access-Control-Allow-Origin' 'http://47.115.231.184:80';
+        add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS';
+        add_header 'Access-Control-Allow-Headers' 'Authorization';
+        add_header 'Access-Control-Allow-Credentials' 'true';
+
+        # ... 其他配置项 ...
+    }
+
+        #error_page   404   /404.html;
+        include enable-php.conf;
+
+        # 配置静态文件缓存
+        location ~* \.(css|js|jpg|jpeg|png|gif|ico|woff|woff2|ttf)$ {
+            expires 30d; # 设置缓存过期时间为 30 天
+            add_header Cache-Control "public, max-age=2592000"; # 设置 Cache-Control 头部
+        }
+
+        # 配置其他文件的缓存
+        location ~* \.(html|xml|txt)$ {
+            expires 1d; # 设置缓存过期时间为 1 小时
+            add_header Cache-Control "public, max-age=86400"; # 设置 Cache-Control 头部
+        }
+        # 这个 location 块用于拒绝访问以点 . 开头的文件或目录，以增加网站的安全性。
+        location ~ /\.
+        {
+            deny all;
+        }
+        
+
+        access_log  /www/wwwlogs/access.log;
+    }
+include /www/server/panel/vhost/nginx/*.conf;
+}
+

@@ -33,7 +33,7 @@
         /> -->
         <export-button
           :export-config="userExportConfig"
-          image-base-url="http://47.121.187.247:5555"
+          :image-base-url="ImageUrl"
           button-text="导出用户信息"
           @export-success="handleExportSuccess"
           @export-error="handleExportError"

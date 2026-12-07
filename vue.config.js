@@ -20,7 +20,8 @@ module.exports = defineConfig({
     open: false,
     proxy: {
       '/': {
-        target: 'http://47.121.187.247:5555/',
+        // 本地后端（server 目录），可用 VUE_APP_API_BASE 覆盖
+        target: (process.env.VUE_APP_API_BASE || 'http://127.0.0.1:3000') + '/',
         changeOrigin: true,
         ws: false,
       }
