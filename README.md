@@ -88,6 +88,10 @@ npm start                  # http://127.0.0.1:3000
 
 ## 三、启动前端
 
+懒人版：双击仓库根目录的 **`start-local.cmd`**，会依次检查 MySQL(3307) / 后端(3000) / 前端(8080)，缺哪个起哪个，最后自动打开浏览器。已经在跑的服务不会重复启动。
+
+手动版：
+
 ```
 npm install
 npm run serve      # http://localhost:8080
