@@ -30,7 +30,7 @@ module.exports = defineConfig({
     const plugins = [
       new CompressionWebpackPlugin({
         algorithm: 'gzip',
-        test: /\\.(js|css|html|svg)$/,
+        test: /\.(js|css|html|svg)$/,
         // 小文件的压缩收益通常不足以抵消构建开销。
         threshold: 10 * 1024,
         minRatio: 0.8,
