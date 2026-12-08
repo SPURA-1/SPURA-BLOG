@@ -1,12 +1,20 @@
 <template>
-  <div v-if="isMobile">
-    <AdminMobile :SettingColor="SettingColor" />
-  </div>
-  <div v-else-if="SettingBar === 'horizontal'">
-    <AdminHorizontal :SettingColor="SettingColor" />
-  </div>
-  <div v-else>
-    <AdminVertical :SettingColor="SettingColor" />
+  <div
+    class="admin-shell"
+    :class="{ 'is-mobile': isMobile }"
+  >
+    <AdminMobile
+      v-if="isMobile"
+      :SettingColor="SettingColor"
+    />
+    <AdminHorizontal
+      v-else-if="SettingBar === 'horizontal'"
+      :SettingColor="SettingColor"
+    />
+    <AdminVertical
+      v-else
+      :SettingColor="SettingColor"
+    />
   </div>
 </template>
 
@@ -14,6 +22,7 @@
 import AdminHorizontal from "@/views/Admin-Main/Admin-Main-horizontal.vue";
 import AdminVertical from "@/views/Admin-Main/Admin-Main-vertical.vue";
 import AdminMobile from "@/views/Admin-Main/Admin-Main-mobile.vue"; // 你需要新建这个组件
+import '@/assets/admin-theme.css'
 
 export default {
   components: {

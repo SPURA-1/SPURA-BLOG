@@ -2,16 +2,12 @@
   <div>
     <!-- 面包屑导航区 -->
     <top-bar />
-    <div>
-      <div class="editor-body">
-        <p class="preview-title">实时预览：</p>
-        <div v-html="parsedHtml" class="article-content"></div>
-      </div>
-    </div>
-
     <div class="editor-shell">
       <Toolbar class="editor-toolbar" :editor="editor" :defaultConfig="toolbarConfig" :mode="mode" />
       <Editor style="height: 500px;" v-model="html" :defaultConfig="editorConfig" :mode="mode" @onCreated="onCreated" />
+    </div>
+    <div class="editor-actions">
+      <el-button type="primary" size="small" @click="openArtDialog">发表文章</el-button>
     </div>
     <!-- 添加文章 -->
     <el-dialog :visible.sync="addArt" title="添加" width="30%" center>
@@ -33,7 +29,6 @@
         <el-button type="primary" @click="publishArticle">创建</el-button>
       </div>
     </el-dialog>
-    <el-button type="primary" @click="openArtDialog">发表文章</el-button>
   </div>
 </template>
 

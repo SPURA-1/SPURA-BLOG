@@ -2,45 +2,48 @@
   <div class="avatar-container">
     <!-- 面包屑导航区 -->
     <top-bar />
+
     <!-- 已上传的图片列表 -->
-    <div class="uploaded-images">
-      <p>已上传的图片:</p>
+    <section class="gm-block">
+      <p class="sc-sub-title">已上传的图片</p>
       <el-table
         :data="uploadedImages"
-        border
         stripe
       >
-        <el-table-column type="index"></el-table-column>
+        <el-table-column type="index" width="60"></el-table-column>
         <el-table-column
           prop="file_path"
           label="图片"
+          width="110"
         >
           <template slot-scope="scope">
             <img
-              style="width:100px;height:100px"
               :src="ImageUrl+scope.row.file_path"
               class="uploaded-image"
+              @error="hideBroken"
             />
           </template>
         </el-table-column>
         <el-table-column
           prop="created_at"
           label="上传时间"
+          width="200"
         ></el-table-column>
         <el-table-column
           prop="name"
           label="名称"
         ></el-table-column>
-        <el-table-column label="操作">
+        <el-table-column
+          label="操作"
+          width="120"
+        >
           <template slot-scope="scope">
-            <!-- 编辑按钮 -->
             <el-button
               type="primary"
               icon="el-icon-edit"
               size="mini"
               @click="editImage(scope.$index)"
             ></el-button>
-            <!-- 删除按钮 -->
             <el-button
               type="danger"
               icon="el-icon-delete"
@@ -50,104 +53,99 @@
           </template>
         </el-table-column>
       </el-table>
-      <!-- 分割线 -->
-      <hr />
-    </div>
-    <!-- 卡片视图区域 -->
-    <el-card>
-      <!-- 搜索与添加区域 -->
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-input placeholder="请输入内容">
+    </section>
+
+    <!-- 游戏列表 -->
+    <section class="gm-block">
+      <p class="sc-sub-title">游戏列表</p>
+      <div class="gm-toolbar">
+        <el-input
+          placeholder="请输入关键词"
+          prefix-icon="el-icon-search"
+          size="small"
+          class="gm-search"
+        ></el-input>
+      </div>
+      <el-table
+        :data="GameList"
+        stripe
+      >
+        <el-table-column type="index" width="60"></el-table-column>
+        <el-table-column
+          prop="name"
+          label="名称"
+          width="180"
+        ></el-table-column>
+        <el-table-column
+          label="介绍"
+          min-width="260"
+        >
+          <template slot-scope="scope">
+            <span class="gm-desc">{{ plainText(scope.row.description) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop="cover"
+          label="封面"
+          width="110"
+        >
+          <template slot-scope="scope">
+            <img
+              :src="ImageUrl+scope.row.cover"
+              alt=""
+              class="uploaded-image"
+              @error="hideBroken"
+            >
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          width="120"
+        >
+          <template>
             <el-button
-              slot="append"
-              icon="el-icon-search"
+              type="primary"
+              icon="el-icon-edit"
+              size="mini"
             ></el-button>
-          </el-input>
-        </el-col>
-        <el-col :span="4">
-          <!-- <el-button type="primary" @click="fetchArtList">搜索文章</el-button> -->
-        </el-col>
-      </el-row>
-    </el-card>
-    <!-- 用户列表区域 -->
-    <el-table
-      :data="GameList"
-      border
-      stripe
-    >
-      <!-- 在这里绑定表格的数据 userList -->
-      <el-table-column type="index"></el-table-column>
-      <!-- 添加索引列 -->
-      <el-table-column
-        prop="name"
-        label="名称"
-      > </el-table-column>
-      <!-- prop是取得userList中每一个对象中的对应属性值 -->
-      <el-table-column
-        prop="description"
-        label="介绍"
-      > </el-table-column>
-      <el-table-column
-        prop="cover"
-        label="封面"
-      >
-        <template slot-scope="scope">
-          <img
-            style="width: 100px; height: 100px"
-            :src="ImageUrl+scope.row.cover"
-            alt="Game Cover"
-          >
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="操作"
-        width="180px"
-      >
-        <!-- slot-scope="scope" -->
-        <template>
-          <!-- 修改按钮 -->
-          <el-button
-            type="primary"
-            icon="el-icon-edit"
-            size="mini"
-          ></el-button>
-          <!-- 删除按钮 -->
-          <el-button
-            type="danger"
-            icon="el-icon-delete"
-            size="mini"
-          ></el-button>
+            <el-button
+              type="danger"
+              icon="el-icon-delete"
+              size="mini"
+            ></el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </section>
 
-        </template>
-      </el-table-column>
-    </el-table>
     <!-- 头像上传 -->
-    <div class="avatar-uploader">
-      <el-upload
-        ref="avatarUpload"
-        drag
-        class="avatar-upload"
-        action=""
-        :http-request="submitUpload"
-        :auto-upload="false"
-        :on-change="handleAvatarSuccess"
-        :on-preview="handlePreview"
-        :on-remove="handleRemove"
-        name="image"
+    <section class="gm-block gm-upload">
+      <p class="sc-sub-title">上传图片</p>
+      <div class="avatar-uploader">
+        <el-upload
+          ref="avatarUpload"
+          drag
+          class="avatar-upload"
+          action=""
+          :http-request="submitUpload"
+          :auto-upload="false"
+          :on-change="handleAvatarSuccess"
+          :on-preview="handlePreview"
+          :on-remove="handleRemove"
+          name="image"
+        >
+          <i class="el-icon-plus avatar-uploader-icon"></i>
+        </el-upload>
+      </div>
+      <el-button
+        class="upload-button"
+        type="primary"
+        size="small"
+        @click="submitUpload"
       >
-        <i class="el-icon-plus avatar-uploader-icon"></i>
-      </el-upload>
-    </div>
-
-    <!-- 点击按钮上传 -->
-    <el-button
-      class="upload-button"
-      type="primary"
-      @click="submitUpload"
-    >
-      上传
-    </el-button>
+        上传
+      </el-button>
+    </section>
   </div>
 </template>
 
@@ -175,6 +173,19 @@ export default {
     this.AllGameList();
   },
   methods: {
+    // 图片加载失败时直接隐藏，避免出现破图标
+    hideBroken(e) {
+      e.target.style.visibility = 'hidden';
+    },
+    // 去掉富文本标签，压成单行纯文本
+    plainText(html) {
+      if (!html) return '';
+      return String(html)
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    },
     submitUpload(file) {
       if (this.fileList.length === 0) {
         this.$message({
@@ -255,43 +266,28 @@ export default {
 
 <style scoped>
 .avatar-container {
-  text-align: center;
+  text-align: left;
 }
 
-.uploaded-images {
-  margin-bottom: 20px;
+.gm-block {
+  margin-bottom: 18px;
 }
 
-.uploaded-images p {
-  font-weight: bold;
+.gm-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
 }
 
-.uploaded-image {
-  max-width: 300px;
-  max-height: 300px;
-  margin-right: 10px;
+.gm-search {
+  width: 240px;
 }
 
-hr {
-  margin: 20px 0;
-  border: none;
-  border-top: 1px solid #ccc;
-}
-
-.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 178px;
-  height: 178px;
-  line-height: 178px;
-  text-align: center;
-}
-
-.avatar {
-  width: 178px;
-  height: 178px;
-}
-.upload-button {
-  margin-top: 10px;
+.gm-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #a79fbb;
 }
 </style>

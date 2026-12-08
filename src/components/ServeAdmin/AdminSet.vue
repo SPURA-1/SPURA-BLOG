@@ -17,9 +17,9 @@
         >
           <template slot-scope="scope">
             <img
-              style="width: 100px; height: 100px"
               :src="imageUrl+scope.row.file_path"
               class="uploaded-image"
+              @error="$event.target.style.visibility='hidden'"
             />
           </template>
         </el-table-column>

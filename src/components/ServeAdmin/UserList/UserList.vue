@@ -104,7 +104,7 @@
         label="权限"
       >
         <template slot-scope="scope">
-          <span :style="{ color: scope.row.user_role === '管理员' ? '#00cc00' : '' }">{{ scope.row.user_role }}</span>
+          <span :class="['role-text', { 'is-admin': scope.row.user_role === '管理员' }]">{{ scope.row.user_role }}</span>
         </template>
       </el-table-column>
       <!-- prop是取得userList中每一个对象中的对应属性值 -->
@@ -119,7 +119,8 @@
         <template slot-scope="scope">
           <!-- <img style="width:150px;height:150px;" :src="scope.row.user_pic" alt="" /> -->
           <el-image
-            style="width: 100px; height: 100px"
+            style="width: 40px; height: 40px; border-radius: 8px;"
+            fit="cover"
             :src="ImageUrl+scope.row.user_pic"
             :previewSrcList="evaluatePictureList"
           >
@@ -535,6 +536,15 @@ export default {
 <style lang="less" scoped>
 .el-breadcrumb {
   margin-bottom: 20px;
+}
+
+.role-text {
+  font-size: 12.5px;
+  color: #a79fbb;
+
+  &.is-admin {
+    color: #c3b0ec;
+  }
 }
 </style>
 

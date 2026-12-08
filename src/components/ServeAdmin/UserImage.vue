@@ -4,22 +4,22 @@
     <top-bar />
     <!-- 已上传的图片列表 -->
     <div class="uploaded-images">
-      <p>已上传的图片:</p>
+      <p class="sc-sub-title">已上传的图片</p>
       <el-table
         :data="uploadedImages"
-        border
         stripe
       >
-        <el-table-column type="index"></el-table-column>
+        <el-table-column type="index" width="60"></el-table-column>
         <el-table-column
           prop="file_path"
           label="图片"
+          width="110"
         >
           <template slot-scope="scope">
             <img
-              style="width: 100px; height: 100px"
               :src="imageUrl+scope.row.file_path"
               class="uploaded-image"
+              @error="$event.target.style.visibility='hidden'"
             />
           </template>
         </el-table-column>

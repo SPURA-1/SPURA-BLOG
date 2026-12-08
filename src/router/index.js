@@ -42,11 +42,13 @@ const routes = [
       },
       {
         path: '/UserInfo',
+        redirect: '/Account',
         component: EmptyComponent, // 或者使用重定向
         meta: { title: '个人信息', icon: 'el-icon-tickets' },
         children: [
           {
             path: '/Account',
+            redirect: '/UpdateUser',
             component: EmptyComponent, // 或者使用重定向
             meta: { title: '账号密码', icon: 'el-icon-coin' },
             children: [

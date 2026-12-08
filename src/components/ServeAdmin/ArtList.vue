@@ -51,10 +51,11 @@
       >
         <template slot-scope="scope">
           <el-image
-            style="width: 100px; height: 100px"
+            class="tbl-thumb"
             :src="ImageUrl+scope.row.image_path"
             :previewSrcList="evaluatePictureList"
           >
+            <div slot="error" class="img-ph"></div>
           </el-image>
         </template></el-table-column>
       <el-table-column

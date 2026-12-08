@@ -1,0 +1,841 @@
+/* ===========================================================
+   后台控制台皮肤 · 紫灰磨砂（ADMIN · MAUVE GLASS）
+   仅在 .admin-shell 容器内生效，不影响前台科幻主题
+   =========================================================== */
+
+.admin-shell {
+  --adm-bg: #15131c;
+  --adm-bg-2: #1a1824;
+  --adm-panel: rgba(255, 255, 255, 0.045);
+  --adm-panel-solid: #1b1926;
+  --adm-line: rgba(255, 255, 255, 0.085);
+  --adm-line-soft: rgba(255, 255, 255, 0.05);
+  --adm-text: #e9e5f3;
+  --adm-text-dim: #a79fbb;
+  --adm-text-mute: #837c95;
+  --adm-accent: #9a86c9;
+  --adm-accent-strong: #b49ce0;
+  --adm-accent-soft: rgba(154, 134, 201, 0.16);
+  --adm-danger: #c98a96;
+  --adm-radius: 14px;
+  --adm-radius-sm: 10px;
+
+  min-height: 100vh;
+  color: var(--adm-text);
+  background-color: var(--adm-bg);
+  background-image:
+    radial-gradient(900px 520px at 12% -10%, rgba(154, 134, 201, 0.14), transparent 62%),
+    radial-gradient(760px 460px at 92% 4%, rgba(120, 112, 190, 0.1), transparent 60%);
+  background-attachment: fixed;
+}
+
+.admin-shell *,
+.admin-shell *::before,
+.admin-shell *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 布局骨架 ---------- */
+
+.admin-shell .el-header,
+.admin-shell .el-menu-top,
+.admin-shell .el-aside,
+.admin-shell .el-main {
+  background-color: transparent !important;
+}
+
+.admin-shell .el-header {
+  height: 60px !important;
+  padding: 0 22px 0 0 !important;
+  border-bottom: 1px solid var(--adm-line-soft);
+  background: rgba(21, 19, 28, 0.72) !important;
+  backdrop-filter: blur(14px);
+}
+
+.admin-shell .el-aside {
+  border-right: 1px solid var(--adm-line-soft);
+}
+
+.admin-shell .el-main {
+  padding: 22px 24px 40px !important;
+}
+
+.admin-shell .Logo {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  opacity: 0.92;
+}
+
+/* ---------- 侧边菜单 ---------- */
+
+.admin-shell .el-menu,
+.admin-shell .el-menu--horizontal {
+  border-right: none !important;
+  border-bottom: none !important;
+  background: transparent !important;
+}
+
+.admin-shell .el-menu-item,
+.admin-shell .el-submenu__title {
+  height: 42px !important;
+  line-height: 42px !important;
+  margin: 3px 10px;
+  padding-left: 14px !important;
+  font-size: 13.5px;
+  color: var(--adm-text-dim) !important;
+  border-radius: var(--adm-radius-sm);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.admin-shell .el-menu-item i,
+.admin-shell .el-submenu__title i {
+  color: inherit !important;
+  margin-right: 9px;
+}
+
+.admin-shell .el-menu-item:hover,
+.admin-shell .el-submenu__title:hover {
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: var(--adm-text) !important;
+}
+
+.admin-shell .el-menu-item.is-active {
+  background: var(--adm-accent-soft) !important;
+  color: var(--adm-accent-strong) !important;
+  font-weight: 500;
+}
+
+.admin-shell .el-menu--horizontal > .el-menu-item,
+.admin-shell .el-menu--horizontal > .el-submenu .el-submenu__title {
+  height: 60px !important;
+  line-height: 60px !important;
+  margin: 0 4px;
+  border-bottom: none !important;
+  color: var(--adm-text-dim) !important;
+}
+
+.admin-shell .el-menu--horizontal > .el-menu-item.is-active,
+.admin-shell .el-menu--horizontal > .el-submenu.is-active .el-submenu__title {
+  color: var(--adm-accent-strong) !important;
+  border-bottom: none !important;
+}
+
+.admin-shell .el-menu .el-menu--inline,
+.admin-shell .el-menu--popup {
+  background: var(--adm-panel-solid) !important;
+  border-radius: var(--adm-radius-sm);
+  padding: 6px;
+}
+
+/* ---------- 卡片 ---------- */
+
+.admin-shell .el-card {
+  background: var(--adm-panel) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: var(--adm-radius) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+  color: var(--adm-text);
+  backdrop-filter: blur(10px);
+}
+
+.admin-shell .el-card__header {
+  padding: 14px 18px !important;
+  border-bottom: 1px solid var(--adm-line-soft) !important;
+  color: var(--adm-text);
+  font-size: 13.5px;
+}
+
+.admin-shell .el-card__body {
+  padding: 18px !important;
+  color: var(--adm-text-dim);
+}
+
+/* ---------- 表格 ---------- */
+
+.admin-shell .el-table {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: var(--adm-radius) !important;
+  overflow: hidden;
+}
+
+.admin-shell .el-table__header-wrapper,
+.admin-shell .el-table__body-wrapper {
+  background: transparent !important;
+}
+
+/* 表格内头像占位不放文字，避免挤压 */
+.admin-shell .el-table .el-image__error {
+  font-size: 0 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.admin-shell .el-table,
+.admin-shell .el-table__expanded-cell,
+.admin-shell .el-table tr,
+.admin-shell .el-table th.el-table__cell,
+.admin-shell .el-table td.el-table__cell {
+  background-color: transparent !important;
+  color: var(--adm-text-dim) !important;
+  border-bottom: 1px solid var(--adm-line-soft) !important;
+}
+
+.admin-shell .el-table th.el-table__cell {
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--adm-text-mute) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-bottom: 1px solid var(--adm-line) !important;
+}
+
+.admin-shell .el-table td.el-table__cell {
+  font-size: 13px;
+  padding: 11px 0;
+}
+
+/* 只保留横向分隔线 */
+.admin-shell .el-table--border .el-table__cell,
+.admin-shell .el-table--border th.el-table__cell,
+.admin-shell .el-table--border td.el-table__cell,
+.admin-shell .el-table th.el-table__cell,
+.admin-shell .el-table td.el-table__cell {
+  border-right: none !important;
+}
+
+.admin-shell .el-table--border {
+  border: none !important;
+}
+
+.admin-shell .el-table--striped .el-table__row--striped td.el-table__cell,
+.admin-shell .el-table .el-table__row--striped td.el-table__cell {
+  background: rgba(255, 255, 255, 0.018) !important;
+}
+
+.admin-shell .el-table__body tr:hover > td.el-table__cell {
+  background: rgba(154, 134, 201, 0.09) !important;
+}
+
+.admin-shell .el-table::before,
+.admin-shell .el-table--border::after,
+.admin-shell .el-table--group::after,
+.admin-shell .el-table__fixed-right::before {
+  background-color: transparent !important;
+}
+
+.admin-shell .el-table__empty-block {
+  background: transparent !important;
+}
+
+.admin-shell .el-table__empty-text {
+  color: var(--adm-text-mute) !important;
+}
+
+/* ---------- 表单控件：统一 36px、圆角、同底色 ---------- */
+
+.admin-shell .el-input__inner,
+.admin-shell .el-textarea__inner,
+.admin-shell .el-select .el-input__inner,
+.admin-shell .el-input-number .el-input__inner {
+  height: 36px;
+  line-height: 36px;
+  padding: 0 12px;
+  color: var(--adm-text) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: var(--adm-radius-sm) !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.admin-shell .el-textarea__inner {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  line-height: 1.7;
+}
+
+.admin-shell .el-input__inner:hover,
+.admin-shell .el-textarea__inner:hover {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.admin-shell .el-input__inner:focus,
+.admin-shell .el-textarea__inner:focus,
+.admin-shell .el-select .el-input.is-focus .el-input__inner {
+  background: rgba(255, 255, 255, 0.065) !important;
+  border-color: rgba(154, 134, 201, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(154, 134, 201, 0.13) !important;
+}
+
+.admin-shell .el-input__inner::placeholder,
+.admin-shell .el-textarea__inner::placeholder {
+  color: #6f6880 !important;
+}
+
+.admin-shell .el-input__prefix,
+.admin-shell .el-input__suffix,
+.admin-shell .el-input__icon,
+.admin-shell .el-select .el-input__suffix {
+  color: var(--adm-text-mute) !important;
+}
+
+.admin-shell .el-select .el-input__inner {
+  padding-right: 30px;
+}
+
+/* 下拉面板 */
+.admin-shell .el-select-dropdown,
+.admin-shell .el-dropdown-menu,
+.admin-shell .el-autocomplete-suggestion,
+.admin-shell .el-picker-panel {
+  background: var(--adm-panel-solid) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: var(--adm-radius-sm) !important;
+  box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.8) !important;
+}
+
+.admin-shell .el-select-dropdown__item {
+  color: var(--adm-text-dim) !important;
+  font-size: 13px;
+  height: 34px;
+  line-height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  margin: 2px 6px;
+}
+
+.admin-shell .el-select-dropdown__item.hover,
+.admin-shell .el-select-dropdown__item:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--adm-text) !important;
+}
+
+.admin-shell .el-select-dropdown__item.selected {
+  background: var(--adm-accent-soft) !important;
+  color: var(--adm-accent-strong) !important;
+  font-weight: 500;
+}
+
+.admin-shell .el-popper[x-placement^='bottom'] .popper__arrow,
+.admin-shell .el-popper[x-placement^='bottom'] .popper__arrow::after,
+.admin-shell .el-popper[x-placement^='top'] .popper__arrow,
+.admin-shell .el-popper[x-placement^='top'] .popper__arrow::after {
+  border-bottom-color: var(--adm-line) !important;
+  border-top-color: var(--adm-line) !important;
+}
+
+/* ---------- 按钮 ---------- */
+
+.admin-shell .el-button {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--adm-text-dim) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: var(--adm-radius-sm) !important;
+  transition: all 0.18s ease;
+}
+
+.admin-shell .el-button:hover,
+.admin-shell .el-button:focus {
+  color: var(--adm-text) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.admin-shell .el-button--primary {
+  color: #d3c4f0 !important;
+  background: rgba(154, 134, 201, 0.18) !important;
+  border-color: rgba(154, 134, 201, 0.42) !important;
+  font-weight: 500;
+}
+
+.admin-shell .el-button--primary:hover,
+.admin-shell .el-button--primary:focus {
+  color: #f2ecff !important;
+  background: rgba(154, 134, 201, 0.3) !important;
+  border-color: rgba(154, 134, 201, 0.62) !important;
+  box-shadow: 0 0 0 3px rgba(154, 134, 201, 0.12) !important;
+}
+
+.admin-shell .el-button--danger {
+  color: var(--adm-danger) !important;
+  background: rgba(201, 138, 150, 0.1) !important;
+  border-color: rgba(201, 138, 150, 0.34) !important;
+}
+
+.admin-shell .el-button--danger:hover,
+.admin-shell .el-button--danger:focus {
+  color: #f0c8ce !important;
+  background: rgba(201, 138, 150, 0.2) !important;
+  border-color: rgba(201, 138, 150, 0.5) !important;
+}
+
+.admin-shell .el-button--text {
+  color: var(--adm-accent-strong) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.admin-shell .el-button--mini,
+.admin-shell .el-button--small {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+  border-radius: 8px !important;
+}
+
+.admin-shell .el-button.is-round {
+  border-radius: 20px !important;
+}
+
+/* ---------- 分页 ---------- */
+
+.admin-shell .el-pagination {
+  color: var(--adm-text-mute);
+  padding: 12px 0 0;
+}
+
+.admin-shell .el-pagination button,
+.admin-shell .el-pager li {
+  min-width: 30px;
+  height: 30px;
+  line-height: 30px;
+  margin: 0 3px;
+  font-size: 12.5px;
+  color: var(--adm-text-dim) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+}
+
+.admin-shell .el-pager li:hover,
+.admin-shell .el-pagination button:hover:not(:disabled) {
+  color: var(--adm-text) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.admin-shell .el-pager li.active {
+  color: #1a1622 !important;
+  background: var(--adm-accent) !important;
+  border-color: var(--adm-accent) !important;
+}
+
+.admin-shell .el-pagination .el-select .el-input__inner {
+  height: 30px;
+  line-height: 30px;
+  border-radius: 8px !important;
+}
+
+/* ---------- 开关 ---------- */
+
+.admin-shell .el-switch__core {
+  width: 40px !important;
+  height: 22px !important;
+  border-radius: 11px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.admin-shell .el-switch__core::after {
+  width: 16px;
+  height: 16px;
+  top: 2px;
+  left: 2px;
+  background: #b9b2c9;
+}
+
+.admin-shell .el-switch.is-checked .el-switch__core {
+  background: #8b74bd !important;
+  border-color: #8b74bd !important;
+}
+
+.admin-shell .el-switch.is-checked .el-switch__core::after {
+  background: #14111c;
+  left: 20px;
+}
+
+/* ---------- 弹窗 / 抽屉 / 提示 ---------- */
+
+.admin-shell .el-dialog,
+.admin-shell .el-message-box {
+  background: var(--adm-panel-solid) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: var(--adm-radius) !important;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9) !important;
+  color: var(--adm-text) !important;
+}
+
+.admin-shell .el-dialog__title,
+.admin-shell .el-message-box__title,
+.admin-shell .el-dialog__body,
+.admin-shell .el-message-box__content {
+  color: var(--adm-text) !important;
+}
+
+.admin-shell .el-dialog__header,
+.admin-shell .el-message-box__header {
+  border-bottom: 1px solid var(--adm-line-soft);
+  padding: 16px 20px 14px !important;
+}
+
+.admin-shell .el-dialog__body,
+.admin-shell .el-message-box__content {
+  padding: 18px 20px !important;
+  font-size: 13.5px;
+  color: var(--adm-text-dim) !important;
+}
+
+.admin-shell .el-dialog__footer,
+.admin-shell .el-message-box__btns {
+  padding: 12px 20px 18px !important;
+}
+
+.admin-shell .v-modal {
+  background: #08060c !important;
+  opacity: 0.66 !important;
+}
+
+.admin-shell .el-drawer {
+  background: var(--adm-panel-solid) !important;
+}
+
+.admin-shell .el-drawer__header {
+  color: var(--adm-text) !important;
+  border-bottom: 1px solid var(--adm-line-soft);
+  padding: 16px 20px !important;
+  margin-bottom: 0 !important;
+}
+
+.admin-shell .el-message {
+  background: var(--adm-panel-solid) !important;
+  border: 1px solid var(--adm-line) !important;
+  color: var(--adm-text) !important;
+  border-radius: var(--adm-radius-sm) !important;
+}
+
+.admin-shell .el-message--success .el-message__content,
+.admin-shell .el-message--success .el-icon-success {
+  color: #9fc2a8 !important;
+}
+
+/* ---------- 标签 / 徽标 / 面包屑 ---------- */
+
+.admin-shell .el-tag {
+  height: 24px;
+  line-height: 22px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  color: var(--adm-accent-strong) !important;
+  background: var(--adm-accent-soft) !important;
+  border: 1px solid rgba(154, 134, 201, 0.3) !important;
+  border-radius: 7px !important;
+}
+
+.admin-shell .el-badge__content {
+  background: var(--adm-accent) !important;
+  border: none !important;
+}
+
+.admin-shell .el-breadcrumb {
+  font-size: 12.5px;
+}
+
+.admin-shell .el-breadcrumb__inner,
+.admin-shell .el-breadcrumb__inner a {
+  color: var(--adm-text-mute) !important;
+  font-weight: 400 !important;
+}
+
+.admin-shell .el-breadcrumb__inner.is-link:hover,
+.admin-shell .el-breadcrumb__inner a:hover {
+  color: var(--adm-accent-strong) !important;
+}
+
+.admin-shell .el-breadcrumb__item:last-child .el-breadcrumb__inner {
+  color: var(--adm-text-dim) !important;
+}
+
+.admin-shell .el-breadcrumb__separator {
+  color: #5f5a6d !important;
+}
+
+/* 输入框前后缀按钮 */
+.admin-shell .el-input-group__append,
+.admin-shell .el-input-group__prepend {
+  padding: 0 14px;
+  color: var(--adm-text-dim) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--adm-line) !important;
+  border-left: none !important;
+  border-radius: 0 var(--adm-radius-sm) var(--adm-radius-sm) 0 !important;
+}
+
+.admin-shell .el-input-group__append .el-button,
+.admin-shell .el-input-group__prepend .el-button {
+  height: auto;
+  padding: 0;
+  margin: 0;
+  color: var(--adm-text-dim) !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.admin-shell .el-input-group__append:hover,
+.admin-shell .el-input-group__prepend:hover {
+  color: var(--adm-accent-strong) !important;
+  background: rgba(154, 134, 201, 0.14) !important;
+}
+
+/* ---------- 单选 / 复选 ---------- */
+
+.admin-shell .el-radio__label,
+.admin-shell .el-checkbox__label {
+  color: var(--adm-text-dim) !important;
+  font-size: 13px;
+}
+
+.admin-shell .el-radio__inner,
+.admin-shell .el-checkbox__inner {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.admin-shell .el-radio__input.is-checked .el-radio__inner,
+.admin-shell .el-checkbox__input.is-checked .el-checkbox__inner {
+  background: var(--adm-accent) !important;
+  border-color: var(--adm-accent) !important;
+}
+
+.admin-shell .el-radio__input.is-checked + .el-radio__label,
+.admin-shell .el-checkbox__input.is-checked + .el-checkbox__label {
+  color: var(--adm-text) !important;
+}
+
+.admin-shell .el-radio-button__inner {
+  color: var(--adm-text-dim);
+  background: rgba(255, 255, 255, 0.045);
+  border-color: var(--adm-line);
+  box-shadow: none !important;
+}
+
+.admin-shell .el-radio-button__orig-radio:checked + .el-radio-button__inner {
+  color: #1a1622;
+  background: var(--adm-accent);
+  border-color: var(--adm-accent);
+}
+
+/* ---------- 上传 ---------- */
+
+.admin-shell .el-upload--picture-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.16) !important;
+  border-radius: var(--adm-radius-sm) !important;
+  color: var(--adm-text-mute) !important;
+}
+
+.admin-shell .el-upload--picture-card:hover {
+  border-color: rgba(154, 134, 201, 0.6) !important;
+  color: var(--adm-accent-strong) !important;
+  background: rgba(154, 134, 201, 0.08) !important;
+}
+
+.admin-shell .el-upload-dragger {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.16) !important;
+  border-radius: var(--adm-radius-sm) !important;
+}
+
+.admin-shell .el-upload-list__item,
+.admin-shell .el-upload-list__item-name {
+  color: var(--adm-text-dim) !important;
+}
+
+/* ---------- 图片占位 ---------- */
+
+.admin-shell .el-image__error,
+.admin-shell .el-image__placeholder {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #6f6880 !important;
+  font-size: 11px;
+}
+
+/* ---------- 后台浮动主题按钮 ---------- */
+
+.admin-shell .setting-bar-setting > div {
+  border-radius: 10px 0 0 10px !important;
+  background-image: none !important;
+  background-color: rgba(154, 134, 201, 0.9) !important;
+  box-shadow: -6px 0 22px -12px rgba(154, 134, 201, 0.9);
+}
+
+.admin-shell .setting-bar-setting p {
+  color: #1a1622;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 页面级通用小件 ---------- */
+
+.admin-shell .sc-page-title,
+.admin-shell .page-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--adm-text);
+}
+
+.admin-shell ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.admin-shell ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.admin-shell ::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* ---------- 业务页通用排版（上传/列表页） ---------- */
+
+.admin-shell .avatar-container {
+  text-align: left;
+}
+
+/* 页内小标题，例如「已上传的图片:」 */
+.admin-shell .uploaded-images > p,
+.admin-shell .sc-sub-title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--adm-text-dim);
+  text-align: left;
+}
+
+.admin-shell hr {
+  margin: 18px 0;
+  border: none;
+  border-top: 1px solid var(--adm-line);
+}
+
+/* 列表中的缩略图统一尺寸、圆角、失败隐藏 */
+.admin-shell .el-table img {
+  width: 56px !important;
+  height: 56px !important;
+  max-width: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+.admin-shell .avatar-uploader .el-upload-dragger {
+  width: 220px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.admin-shell .avatar-uploader-icon {
+  width: auto;
+  height: auto;
+  line-height: 1;
+  font-size: 26px;
+  color: var(--adm-text-mute);
+}
+
+.admin-shell .upload-button {
+  display: block;
+  margin: 16px auto 0;
+}
+
+/* 表格里多行文本保持紧凑 */
+.admin-shell .el-table .cell {
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+/* 表格缩略图（el-image）尺寸与失败占位 */
+.admin-shell .el-table .tbl-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-shell .el-table .img-ph {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.admin-shell .el-image__error {
+  font-size: 0 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: transparent !important;
+}
+
+/* 表格密度与上传区居中 */
+.admin-shell .el-table td.el-table__cell,
+.admin-shell .el-table th.el-table__cell {
+  padding: 8px 0;
+}
+
+.admin-shell .el-table img,
+.admin-shell .el-table .tbl-thumb,
+.admin-shell .el-table .img-ph {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.admin-shell .avatar-uploader {
+  display: flex;
+  justify-content: center;
+}
+
+.admin-shell .el-upload,
+.admin-shell .avatar-upload {
+  display: block;
+}
+
+.admin-shell .uploaded-images > p,
+.admin-shell .sc-sub-title {
+  margin-top: 6px;
+}
+
+/* 编辑器底部操作条 */
+.admin-shell .editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.admin-shell .editor-shell .w-e-text-container {
+  min-height: 460px;
+}
+
+/* 表格内 el-image 统一缩略尺寸（含内联 100px 的老写法） */
+.admin-shell .el-table .el-image {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-shell .el-table .el-image img {
+  width: 48px !important;
+  height: 48px !important;
+}

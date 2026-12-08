@@ -149,7 +149,16 @@ export default {
 .setting-bar-setting {
   @include right-bar;
 
-  top: calc((100vh - 110px) / 2);
+  top: auto;
+  bottom: 32px;
+  width: 52px;
+  min-height: 52px;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+  }
 
   ::v-deep {
     svg:not(:root).svg-inline--fa {

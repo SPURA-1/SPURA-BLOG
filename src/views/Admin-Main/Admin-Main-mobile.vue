@@ -237,7 +237,7 @@ export default {
 <style scoped>
 .admin-mobile {
   min-height: 100vh;
-  background: transparent;
+  background: #15131c;
   display: flex;
   flex-direction: column;
 }
@@ -251,30 +251,31 @@ export default {
   justify-content: space-between;
   height: 52px;
   padding: 0 16px;
-  background: rgba(6, 11, 20, 0.94);
-  border-bottom: 1px solid rgba(34, 211, 238, 0.28);
+  background: rgba(23, 20, 31, 0.94);
+  border-bottom: 1px solid rgba(154, 134, 201, 0.42);
   backdrop-filter: blur(8px);
-  color: #eaf9ff;
+  color: #e9e5f3;
 }
 
 .logo {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #eaf9ff;
+  color: #e9e5f3;
 }
 
 .logo-dim {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: var(--cyan);
+  color: #b49ce0;
 }
 
 .menu-btn {
   background: none;
-  border: 1px solid rgba(34, 211, 238, 0.3);
-  color: var(--cyan);
+  border: 1px solid rgba(154, 134, 201, 0.4);
+  border-radius: 8px;
+  color: #b49ce0;
   font-size: 18px;
   line-height: 1;
   padding: 4px 9px;
@@ -289,8 +290,8 @@ export default {
   left: 0;
   right: 0;
   z-index: 150;
-  background: rgba(6, 12, 22, 0.98);
-  border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+  background: rgba(26, 24, 36, 0.98);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .mobile-nav ul {
@@ -301,15 +302,15 @@ export default {
 
 .mobile-nav li {
   padding: 14px 20px;
-  border-bottom: 1px solid rgba(120, 165, 210, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 14px;
   color: var(--text-dim);
   cursor: pointer;
 }
 
 .mobile-nav li:hover {
-  background: rgba(34, 211, 238, 0.08);
-  color: var(--cyan);
+  background: rgba(154, 134, 201, 0.14);
+  color: #b49ce0;
 }
 
 .mobile-main {
@@ -322,7 +323,7 @@ export default {
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: #eaf9ff;
+  color: #e9e5f3;
 }
 
 .overview-section {
@@ -339,9 +340,9 @@ export default {
   display: flex;
   align-items: center;
   padding: 14px 12px;
-  background: rgba(9, 16, 28, 0.78) !important;
-  border: 1px solid rgba(34, 211, 238, 0.16);
-  border-top: 2px solid rgba(34, 211, 238, 0.45);
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 14px;
   border-radius: 0;
   box-shadow: none;
   transition: border-color 0.2s ease, background 0.2s ease;
@@ -349,20 +350,20 @@ export default {
 
 .overview-card:active {
   background: rgba(34, 211, 238, 0.08) !important;
-  border-color: rgba(34, 211, 238, 0.4);
+  border-color: rgba(154, 134, 201, 0.5);
 }
 
 .overview-card .icon {
   font-size: 24px;
   margin-right: 12px;
-  color: var(--cyan) !important;
+  color: #b49ce0 !important;
 }
 
 .overview-card .info .num {
   font-family: var(--font-mono);
   font-size: 21px;
   font-weight: 700;
-  color: #7ff0ff;
+  color: #dcd4ee;
 }
 
 .overview-card .info .label {
@@ -379,21 +380,20 @@ export default {
   font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.16em;
-  color: rgba(34, 211, 238, 0.85);
-  border-left: 3px solid var(--cyan);
+  color: #b49ce0;
+  border-left: 3px solid #b49ce0;
 }
 
 .recent-section {
   padding: 16px 14px;
-  background: rgba(9, 16, 28, 0.76);
-  border: 1px solid rgba(34, 211, 238, 0.14);
-  border-radius: 0;
-  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
 }
 
 .recent-item {
   padding: 12px 0;
-  border-bottom: 1px dashed rgba(120, 165, 210, 0.16);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
 }
 
 .recent-item:last-child {
@@ -405,13 +405,13 @@ export default {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
-  color: #e2f2ff;
+  color: #ddd6ea;
   cursor: pointer;
   transition: color 0.2s;
 }
 
 .recent-title:hover {
-  color: var(--cyan);
+  color: #b49ce0;
 }
 
 .recent-meta {
@@ -426,10 +426,10 @@ export default {
   padding: 1px 8px;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: #8fe6f7;
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.26);
-  border-radius: 0;
+  color: #c3b0ec;
+  background: rgba(154, 134, 201, 0.16);
+  border: 1px solid rgba(154, 134, 201, 0.32);
+  border-radius: 14px;
 }
 
 .date {
@@ -460,10 +460,10 @@ export default {
   margin: 0;
   padding: 22px 20px;
   text-align: center;
-  background: rgba(8, 15, 26, 0.98);
-  border: 1px solid rgba(34, 211, 238, 0.32);
-  border-radius: 0;
-  box-shadow: 0 0 40px -12px rgba(34, 211, 238, 0.6);
+  background: rgba(26, 24, 36, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
 }
 
 .mobile-confirm-msg {
@@ -485,29 +485,29 @@ export default {
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.1em;
-  border-radius: 0;
+  border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .confirm {
-  background: var(--cyan);
+  background: #b49ce0;
   color: #04121a;
-  border: 1px solid var(--cyan);
+  border: 1px solid #b49ce0;
 }
 
 .confirm:hover {
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 20px rgba(154, 134, 201, 0.6);
 }
 
 .cancel {
-  background: transparent;
+  background: #15131c;
   color: var(--text-dim);
-  border: 1px solid rgba(120, 165, 210, 0.3);
+  border: 1px solid rgba(154, 134, 201, 0.3);
 }
 
 .cancel:hover {
-  color: #eaf9ff;
-  border-color: rgba(34, 211, 238, 0.4);
+  color: #e9e5f3;
+  border-color: rgba(154, 134, 201, 0.5);
 }
 </style>

@@ -18,9 +18,9 @@
         mode="horizontal"
         @select="handleSelect"
         :default-active="activePath"
-        background-color="#070d16"
-        text-color="#acc4de"
-        :active-text-color="SettingColor"
+        background-color="transparent"
+        text-color="#a79fbb"
+        active-text-color="#b49ce0"
       >
         <el-submenu index="1">
           <template slot="title">
@@ -119,21 +119,22 @@ export default {
 <style lang="less" scoped>
 // 头部
 .el-header {
-  background-color: #23262e;
+  background-color: transparent;
   display: flex;
   justify-content: space-between;
   padding-left: 0px;
   //  居中
   align-items: center;
   //  文本颜色
-  color: #fff;
+  color: #e9e5f3;
   // 文字大小
-  font-size: 20px;
+  font-size: 15px;
   .avatar {
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    margin-right: 5px;
+    margin-right: 7px;
+    object-fit: cover;
   }
 }
 

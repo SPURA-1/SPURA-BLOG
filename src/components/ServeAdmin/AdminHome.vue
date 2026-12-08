@@ -1,101 +1,90 @@
 <template>
-  <div class="div1">
-    <!-- 资源视图 -->
-    <div class="top-wrap">
-      <el-card
-        class="box-card"
-        shadow="hover"
-      >
-        <div style="display:flex;justify-content: space-between">
-          <p style="margin-bottom:20px;">资源总览</p>
-          <div style="display:flex;flex-direction: column;">
-            <p>账号：{{userData.userNickname !== '' ?userData.userNickname :  userData.useName}}</p>
-            <div style="display:flex;">
-              <p>权限：</p>
-              <p :style="{ color: userRoleName === '管理员' ? '#00cc00' : '' }">{{userRoleName }}</p>
-            </div>
-          </div>
+  <div class="adm-home">
+    <!-- 资源总览 -->
+    <section class="panel overview">
+      <header class="panel-head">
+        <h2 class="panel-title">资源总览</h2>
+        <div class="account">
+          <span class="account-name">{{ userData.userNickname !== '' ? userData.userNickname : userData.useName }}</span>
+          <span class="role-chip" :class="{ 'is-admin': userRoleName === '管理员' }">{{ userRoleName }}</span>
         </div>
-        <div class="top-box">
-          <div class="box-wrap">
-            <div>文章总数</div>
-            <div style="font-size:30px; color:#0066cc;">{{ this.data.artLength }}</div>
-          </div>
-          <div class="box-wrap">
-            <div>游戏总数</div>
-            <div style="font-size:30px; color:#009933;">{{ this.data.gameLength }}</div>
-          </div>
-          <div class="box-wrap">
-            <div>留言总数</div>
-            <div style="font-size:30px; color:#a1a1a1;">{{ this.data.commentLength }}</div>
-          </div>
-          <div class="box-wrap">
-            <div>用户总数</div>
-            <div style="font-size:30px; color:#0066cc;">{{ this.data.userLength }}</div>
-          </div>
+      </header>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <span class="kpi-label">文章总数</span>
+          <span class="kpi-num">{{ data.artLength }}</span>
         </div>
-      </el-card>
-    </div>
-    <!-- 下半部分容器 -->
-    <div class="bottom-wrap">
-      <!-- 左边容器 -->
-      <div class="left-box">
-        <el-card shadow="hover">
-          <div class="left-container">
-            <p style="color:#02abe9;margin-bottom:5px;">最近发布</p>
+        <div class="kpi">
+          <span class="kpi-label">游戏总数</span>
+          <span class="kpi-num">{{ data.gameLength }}</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">留言总数</span>
+          <span class="kpi-num">{{ data.commentLength }}</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">用户总数</span>
+          <span class="kpi-num">{{ data.userLength }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下半部分 -->
+    <div class="content-grid">
+      <div class="col-left">
+        <section class="panel">
+          <header class="panel-head">
+            <h2 class="panel-title">最近发布</h2>
+          </header>
+          <div class="art-list">
             <div
               v-for="newArt in ArtList"
               :key="newArt.id"
+              class="art-item"
             >
-              <h4
-                class="artTitle"
-                @click="navigateToArticle(newArt.id)"
-              >{{ newArt.title }}</h4>
-              <p style="text-indent: 2em;">{{ truncateContent(newArt.Introduction) }}</p>
-              <div>
-                <p style="display:flex;justify-content: flex-end;">{{ newArt.category }}</p>
-                <p style="display:flex;justify-content: flex-end;">{{ newArt.publish_date }}</p>
+              <h4 class="art-title" @click="navigateToArticle(newArt.id)">{{ newArt.title }}</h4>
+              <p class="art-intro">{{ truncateContent(newArt.Introduction) }}</p>
+              <div class="art-meta">
+                <span class="art-cat">{{ newArt.category || '未分类' }}</span>
+                <span class="art-date">{{ newArt.publish_date }}</span>
               </div>
             </div>
+            <p v-if="!ArtList.length" class="empty">// 暂无数据</p>
           </div>
-        </el-card>
-        <!-- 最近任务结果视图 接口为报告数据-->
-        <el-card shadow="hover">
-          <div class="right-container">
-            <p style="color:#02abe9;margin-bottom:10px;">名人名言</p>
-            <div class="all-test-box">
-              <div
-                v-for="quote in famousQuote"
-                :key="quote.id"
-              >
-                <h4>{{ quote.aphorism }}</h4>
-                <div>
-                  <p style="display:flex;justify-content: flex-end;flex-direction: column;">{{ quote.author }}</p>
-                </div>
-              </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h2 class="panel-title">名人名言</h2>
+          </header>
+          <div class="quote-list">
+            <div
+              v-for="quote in famousQuote"
+              :key="quote.id"
+              class="quote-item"
+            >
+              <p class="quote-text">{{ quote.aphorism }}</p>
+              <p class="quote-author">— {{ quote.author }}</p>
             </div>
+            <p v-if="!famousQuote.length" class="empty">// 暂无数据</p>
           </div>
-        </el-card>
-      </div>
-      <!-- 右边容器 -->
-      <div class="right-box">
-        <div
-          ref="echart"
-          id="map"
-        ></div>
+        </section>
       </div>
 
+      <div class="col-right">
+        <section class="panel map-panel">
+          <header class="panel-head">
+            <h2 class="panel-title">访问分布</h2>
+          </header>
+          <div ref="echart" id="map"></div>
+        </section>
+      </div>
     </div>
-    <footer
-      class="chart-box"
-      style="width: 100%; overflow: auto"
-    >
-      <p
-        id="htmer_time"
-        style="color: #fd7286;font-size: large;font-weight: bolder;"
-      ></p>
-    </footer>
 
+    <footer class="chart-box">
+      <p id="htmer_time" class="clock"></p>
+    </footer>
   </div>
 </template>
 
@@ -564,7 +553,17 @@ export default {
       getAphorisms()
         .then(res => {
           if (res.status === 200) {
-            this.famousQuote = res.data.aphorism
+            const payload = res.data || {}
+            let list = payload.aphorisms
+            // 兼容只返回单条字符串的老接口
+            if ((!list || !list.length) && typeof payload.aphorism === 'string' && payload.aphorism) {
+              list = [{ id: 1, text: payload.aphorism }]
+            }
+            this.famousQuote = (list || []).map((item, index) => ({
+              id: item.id || index,
+              aphorism: item.aphorism || item.text || '',
+              author: item.author || ''
+            })).filter(item => item.aphorism)
           } else {
             console.log('报错');
           }
@@ -613,51 +612,34 @@ export default {
           label: {
             // 通常状态下的样式
             normal: {
-              show: true,         // 是否显示标签
+              show: false,        // 省份名称默认隐藏，避免密集重叠
               textStyle: {
-                color: "#fff",     // 标签文本颜色
+                color: "#a79fbb",     // 标签文本颜色
               },
             },
             // 鼠标放上去的样式
             emphasis: {
+              show: true,
               textStyle: {
-                color: "#fff",      // 鼠标放上去时的标签文本颜色
+                color: "#e9e5f3",      // 鼠标放上去时的标签文本颜色
               },
             },
           },
           // 地图区域的样式设置
           itemStyle: {
             normal: {
-              borderColor: "rgba(147, 235, 248, 1)",   // 边框颜色
+              borderColor: "rgba(255, 255, 255, 0.12)",   // 边框颜色
               borderWidth: 1,        // 边框宽度
-              borderColor: "transparent", // 边框颜色设置为透明
-              // borderWidth: 0, // 边框宽度设置为0
-              areaColor: {
-                type: "radial",         // 渐变类型
-                x: 0.5,
-                y: 0.5,
-                r: 0.8,
-                colorStops: [
-                  {
-                    offset: 0,
-                    color: "rgba(63, 191, 127, 1)", // 渐变起始颜色
-                  },
-                  {
-                    offset: 1,
-                    color: "rgba(63, 191, 127, .2)", // 渐变结束颜色
-                  },
-                ],
-                globalCoord: false, // 是否使用全局坐标
-              },
-              shadowColor: "rgba(128, 217, 248, 1)",     // 阴影颜色
-              shadowOffsetX: -2,                         // 阴影 X 偏移
-              shadowOffsetY: 2,                          // 阴影 Y 偏移
-              shadowBlur: 10,                            // 阴影模糊半径
+              areaColor: "rgba(154, 134, 201, 0.16)",
+              shadowColor: "rgba(0, 0, 0, 0)",     // 阴影颜色
+              shadowOffsetX: 0,                         // 阴影 X 偏移
+              shadowOffsetY: 0,                          // 阴影 Y 偏移
+              shadowBlur: 0,                            // 阴影模糊半径
             },
             // 鼠标放上去高亮的样式
             emphasis: {
-              areaColor: "#02abe9",                      // 鼠标放上去时的区域颜色
-              borderWidth: 0,                            // 鼠标放上去时的边框宽度
+              areaColor: "rgba(154, 134, 201, 0.36)",                      // 鼠标放上去时的区域颜色
+              borderWidth: 1,                            // 鼠标放上去时的边框宽度
             },
           },
         },
@@ -667,19 +649,19 @@ export default {
             coordinateSystem: "geo", // 使用地理坐标系
             symbol: "pin", // 使用图钉形状的符号
             legendHoverLink: true, // 图例与散点图之间是否有联动效果
-            symbolSize: [60, 60], // 符号大小，可以设置为数组，分别表示宽和高
+            symbolSize: [34, 34], // 符号大小，可以设置为数组，分别表示宽和高
             label: {
               show: true, // 是否显示标签
               formatter(value) {
                 return value.data.value[2]; // 标签的格式化函数，这里显示第三个数据值
               },
-              color: "#fff", // 标签颜色
+              color: "#e9e5f3", // 标签颜色
             },
             itemStyle: {
               normal: {
-                color: "rgba(255,0,0,0.7)", // 符号的颜色
-                shadowBlur: 2, // 阴影模糊半径
-                shadowColor: "D8BC37", // 阴影颜色
+                color: "rgba(154, 134, 201, 0.95)", // 符号的颜色
+                shadowBlur: 8, // 阴影模糊半径
+                shadowColor: "rgba(154, 134, 201, 0.5)", // 阴影颜色
               },
             },
             // 数据格式，其中 name 和 value 是必要的
@@ -729,196 +711,254 @@ export default {
 };
 </script>
 
-
-
 <style lang="scss" scoped>
-// 滚动条隐藏
-::v-deep .all-test-box::-webkit-scrollbar {
-  display: none;
+.adm-home {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.div1 {
-  height: 100%;
-  padding: 16px;
-  box-sizing: border-box;
+.panel {
+  position: relative;
+  padding: 18px 20px 20px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
 
-  .top-wrap {
-    height: auto;
-    margin-bottom: 16px;
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
 
-    .box-card {
-      height: 100%;
-      background: rgba(9, 16, 28, 0.74);
-      border: 1px solid rgba(34, 211, 238, 0.16);
+.panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #e9e5f3;
+}
 
-      ::v-deep .el-card__body {
-        padding: 18px 20px;
-      }
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #a79fbb;
+}
 
-      .top-box {
-        height: 100%;
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-        margin-top: 8px;
+.account-name {
+  color: #d6cfe4;
+}
 
-        .box-wrap {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
-          gap: 6px;
-          padding: 12px 14px;
-          font-size: 12px;
-          letter-spacing: 0.08em;
-          color: var(--text-mute);
-          background: rgba(4, 10, 18, 0.6);
-          border-left: 2px solid rgba(34, 211, 238, 0.5);
+.role-chip {
+  padding: 2px 9px;
+  font-size: 11px;
+  color: #a79fbb;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+}
 
-          div:last-child {
-            font-family: var(--font-mono) !important;
-            font-size: 26px !important;
-            letter-spacing: 0.06em;
-            color: #22d3ee !important;
-            text-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
-          }
-        }
-      }
-    }
+.role-chip.is-admin {
+  color: #c3b0ec;
+  background: rgba(154, 134, 201, 0.16);
+  border-color: rgba(154, 134, 201, 0.34);
+}
+
+/* KPI */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 15px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(154, 134, 201, 0.1);
+    border-color: rgba(154, 134, 201, 0.34);
   }
+}
 
-  .bottom-wrap {
-    height: auto;
-    min-height: 560px;
+.kpi-label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #837c95;
+}
+
+.kpi-num {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #dcd4ee;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 内容区 */
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.col-right {
+  min-width: 0;
+}
+
+/* 文章列表 */
+.art-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.art-item {
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  &:first-child {
     padding-top: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 16px;
-    align-items: stretch;
-
-    .left-box {
-      width: 100%;
-      height: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      justify-content: flex-start;
-
-      ::v-deep .el-card {
-        background: rgba(9, 16, 28, 0.74);
-        border: 1px solid rgba(34, 211, 238, 0.16);
-      }
-
-      ::v-deep .el-card__body {
-        padding: 16px 18px;
-      }
-
-      .left-container {
-        width: 100%;
-        height: 240px;
-        overflow: auto;
-        padding-right: 6px;
-        background-color: transparent;
-
-        p {
-          font-size: 12.5px;
-          line-height: 1.7;
-          color: var(--text-mute);
-        }
-
-        .artTitle {
-          margin: 10px 0 4px;
-          font-size: 13.5px;
-          font-weight: 500;
-          color: #cdeffb;
-          cursor: pointer;
-          transition: color 0.2s ease;
-
-          &:hover {
-            color: var(--cyan);
-            text-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
-          }
-        }
-      }
-
-      .right-container {
-        width: 100%;
-        height: 250px;
-        padding-right: 6px;
-        background-color: transparent;
-
-        h4 {
-          margin: 8px 0 4px;
-          font-size: 13px;
-          font-weight: 400;
-          line-height: 1.7;
-          color: var(--text-dim);
-        }
-
-        p {
-          font-size: 11.5px;
-          color: var(--text-mute);
-        }
-
-        .all-test-box {
-          height: calc(100% - 24px);
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: space-between;
-          overflow: auto;
-        }
-      }
-    }
-
-    .right-box {
-      padding-left: 0;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(9, 16, 28, 0.5);
-      border: 1px solid rgba(34, 211, 238, 0.12);
-
-      #map {
-        width: 100%;
-        height: 100%;
-        min-height: 540px;
-        filter: hue-rotate(45deg) saturate(0.85) brightness(0.82);
-      }
-    }
   }
 
-  .chart-box {
-    padding: 12px 6px 0;
-
-    p {
-      font-family: var(--font-mono);
-      font-size: 12px !important;
-      letter-spacing: 0.1em;
-      color: rgba(143, 161, 184, 0.7) !important;
-      font-weight: 400 !important;
-    }
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
   }
 }
 
-@media (max-width: 1200px) {
-  .div1 .bottom-wrap {
+.art-title {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #ddd6ea;
+  cursor: pointer;
+  transition: color 0.18s ease;
+
+  &:hover {
+    color: #b49ce0;
+  }
+}
+
+.art-intro {
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #8e879f;
+}
+
+.art-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+}
+
+.art-cat {
+  padding: 1px 8px;
+  color: #a79fbb;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+}
+
+.art-date {
+  color: #6f6880;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 名言 */
+.quote-item {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.quote-text {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #c8c1d8;
+}
+
+.quote-author {
+  margin: 0;
+  font-size: 11.5px;
+  text-align: right;
+  color: #7d768f;
+}
+
+.empty {
+  margin: 6px 0;
+  font-size: 12.5px;
+  color: #6f6880;
+}
+
+/* 地图 */
+.map-panel {
+  min-height: 100%;
+
+  #map {
+    width: 100%;
+    height: 460px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+}
+
+/* 底部 */
+.chart-box {
+  padding: 4px 2px 0;
+}
+
+.clock {
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: #837c95;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1280px) {
+  .content-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
 
-    .right-box #map {
-      min-height: 420px;
-    }
+  .map-panel #map {
+    height: 380px;
   }
 }
 
-@media (max-width: 760px) {
-  .div1 {
-    padding: 10px;
-
-    .top-wrap .box-card .top-box {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+@media (max-width: 900px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

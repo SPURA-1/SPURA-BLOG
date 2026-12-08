@@ -22,9 +22,9 @@
             unique-opened
             :default-active="activePath"
             class="el-menu-vertical-demo"
-            background-color="#070d16"
-            text-color="#acc4de"
-            :active-text-color="SettingColor"
+            background-color="transparent"
+            text-color="#a79fbb"
+            active-text-color="#b49ce0"
           >
             <AsideItems
               :menu="menu"
@@ -114,7 +114,7 @@ export default {
 // 侧边栏
 .el-aside {
   height: calc(100vh - 60px);
-  background-color: #545c64;
+  background-color: transparent;
   min-width: 0;
 }
 
@@ -146,7 +146,7 @@ export default {
   /* 侧边栏 */
   .el-aside {
     height: calc(100vh - 60px);
-    background-color: #545c64;
+    background-color: transparent;
     overflow: auto;
   }
 
